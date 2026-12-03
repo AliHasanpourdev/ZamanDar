@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="ZamanDar/src/AppHost/AppHost.csproj" />
+    <Project Path="ZamanDar/src/Application/Application.csproj" />
+    <Project Path="ZamanDar/src/Domain/Domain.csproj" />
+    <Project Path="ZamanDar/src/Infrastructure/Infrastructure.csproj" />
+    <Project Path="ZamanDar/src/ServiceDefaults/ServiceDefaults.csproj" />
+    <Project Path="ZamanDar/src/Shared/Shared.csproj" />
+    <Project Path="ZamanDar/src/Web/Web.csproj" />
+    <Project Path="ZamanDar/tests/TestAppHost/TestAppHost.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="ZamanDar/tests/Application.FunctionalTests/Application.FunctionalTests.csproj" />
+    <Project Path="ZamanDar/tests/Application.UnitTests/Application.UnitTests.csproj" />
+    <Project Path="ZamanDar/tests/Domain.UnitTests/Domain.UnitTests.csproj" />
+    <Project Path="ZamanDar/tests/Infrastructure.IntegrationTests/Infrastructure.IntegrationTests.csproj" />
+    <Project Path="ZamanDar/tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj" />
+  </Folder>
+</Solution>
