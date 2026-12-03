@@ -1,20 +1,67 @@
-﻿# ZamanDar
+# ZamanDar
 
 The project was generated using the [Clean.Architecture.Solution.Template](https://github.com/jasontaylordev/CleanArchitecture) version 10.8.0.
+
+## Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [PostgreSQL](https://www.postgresql.org/download/) running locally (no container or Docker required)
+- [Node.js](https://nodejs.org/) (only needed to run the React client locally)
+
+## Database
+
+The application talks to PostgreSQL through EF Core. Configure the connection string in
+`src/Web/appsettings.json`, or override it with the `ConnectionStrings__ZamanDarDb`
+environment variable:
+
+```json
+"ConnectionStrings": {
+  "ZamanDarDb": "Host=localhost;Port=5432;Database=ZamanDarDb;Username=postgres;Password=postgres;"
+}
+```
+
+> **Note:** in the `Development` environment the API recreates the schema on startup
+> (`EnsureDeleted` + `EnsureCreated`), so everything in that database is dropped each time
+> the app starts. Point `ZamanDarDb` at a development database, not at data you care about.
+
+## Run
+
+Start the API:
+
+```bash
+dotnet run --project .\src\Web
+```
+
+The API listens on <http://localhost:5192> and the Scalar API reference is available at
+<http://localhost:5192/scalar>.
+
+Optionally, start the React dev server (hot module replacement):
+
+```bash
+cd .\src\Web\ClientApp
+npm install
+npm start
+```
+
+The dev server listens on <http://localhost:5173> and proxies `/api` to the API at
+<http://localhost:5192>. Override the proxy target with `VITE_API_URL` if the API runs elsewhere.
 
 ## Build
 
 Run `dotnet build` to build the solution.
 
-## Run
+## Test
 
-To run the application:
+The solution contains unit and functional tests:
 
 ```bash
-dotnet run --project .\src\AppHost
+dotnet test
 ```
 
-The Aspire dashboard will open automatically, showing the application URLs and logs.
+The functional tests run the API in memory and need a PostgreSQL server. Their connection
+string lives in `tests/Application.FunctionalTests/appsettings.json` and defaults to the
+`ZamanDarDb_Tests` database, so the tests never touch your development database. You can
+override it with the `ConnectionStrings__ZamanDarDb` environment variable.
 
 ## Code Styles & Formatting
 
@@ -42,15 +89,6 @@ If you encounter the error *"No templates or subcommands found matching: 'ca-use
 
 ```bash
 dotnet new install Clean.Architecture.Solution.Template::10.8.0
-```
-
-## Test
-
-The solution contains unit, integration, and functional tests.
-
-To run the tests:
-```bash
-dotnet test
 ```
 
 ## Help
