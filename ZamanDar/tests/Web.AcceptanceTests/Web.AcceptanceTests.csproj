@@ -29,4 +29,11 @@
         <ProjectReference Include="..\..\src\Shared\Shared.csproj" />
     </ItemGroup>
 
+    <PropertyGroup>
+        <!--
+          testhost cannot open a handle to its parent process on this machine and aborts with
+          "Win32Exception (5): Access is denied"; skip watching the parent process.
+        -->
+        <_MSTestEnableParentProcessQuery>false</_MSTestEnableParentProcessQuery>
+    </PropertyGroup>
 </Project>
