@@ -1,9 +1,7 @@
 import { Counter } from "./components/Counter";
-import { Weather } from "./components/Weather";
 import { Home } from "./components/Home";
 import { LoginPage } from "./components/api-authorization/LoginPage";
 import { RegisterPage } from "./components/api-authorization/RegisterPage";
-import { ProtectedRoute } from "./components/api-authorization/ProtectedRoute";
 
 const AppRoutes = [
   {
@@ -13,10 +11,6 @@ const AppRoutes = [
   {
     path: '/counter',
     element: <Counter />
-  },
-  {
-    path: '/weather',
-    element: <ProtectedRoute><Weather /></ProtectedRoute>
   },
   {
     path: '/login',
