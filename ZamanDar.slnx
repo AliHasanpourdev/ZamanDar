@@ -5,7 +5,7 @@
     <Project Path="ZamanDar/src/Infrastructure/Infrastructure.csproj" />
     <Project Path="ZamanDar/src/ServiceDefaults/ServiceDefaults.csproj" />
     <Project Path="ZamanDar/src/Shared/Shared.csproj" />
-    <Project Path="ZamanDar/src/Web/Web.csproj" />
+    <Project Path="ZamanDar/src/Web/Web.csproj" DefaultStartup="true" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="ZamanDar/tests/Application.FunctionalTests/Application.FunctionalTests.csproj" />
