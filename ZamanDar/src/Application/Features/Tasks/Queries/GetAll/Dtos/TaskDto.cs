@@ -18,6 +18,10 @@ public sealed record TaskDto
 
     public string? Description { get; init; }
 
+    public string? Color { get; init; }
+
+    public DateTimeOffset? RemindAt { get; init; }
+
     public TaskStatus Status { get; init; }
 
     public short Priority { get; init; }

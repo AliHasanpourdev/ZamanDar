@@ -535,6 +535,11 @@ namespace ZamanDar.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("assignee_id");
 
+                    b.Property<string>("Color")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("color");
+
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
@@ -617,6 +622,8 @@ namespace ZamanDar.Infrastructure.Migrations
 
                     b.ToTable("tasks", null, t =>
                         {
+                            t.HasCheckConstraint("ck_tasks_color", "color IS NULL OR color ~ '^#[0-9A-Fa-f]{6}$'");
+
                             t.HasCheckConstraint("ck_tasks_priority", "priority BETWEEN 1 AND 4");
                         });
                 });

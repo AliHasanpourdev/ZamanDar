@@ -50,4 +50,24 @@ public class CreateTaskCommandHandlerTests
         added.UpdatedAt.ShouldBe(added.CreatedAt);
         _context.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    [Test]
+    public async Task Handle_SubtaskWithReminder_StoresParentColorAndReminder()
+    {
+        TaskEntity? added = null;
+        _tasks.Setup(tasks => tasks.Add(It.IsAny<TaskEntity>())).Callback<TaskEntity>(task => added = task);
+        var remindAt = new DateTimeOffset(2027, 1, 1, 10, 0, 0, TimeSpan.Zero);
+
+        await _handler.Handle(new CreateTaskCommand
+        {
+            ProjectId = 1, CreatorId = 2, ParentTaskId = 3,
+            Title = "Subtask", Color = "#ee8844", RemindAt = remindAt
+        }, CancellationToken.None);
+
+        added.ShouldNotBeNull();
+        added.ParentTaskId.ShouldBe(3);
+        added.Color.ShouldBe("#ee8844");
+        added.Reminders.Single().RemindAt.ShouldBe(remindAt);
+        added.Reminders.Single().IsSent.ShouldBeFalse();
+    }
 }

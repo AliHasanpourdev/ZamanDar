@@ -21,6 +21,8 @@ public class Task : BaseEntity
 
     public string? Description { get; set; }
 
+    public string? Color { get; set; }
+
     public TaskStatus Status { get; set; } = TaskStatus.Todo;
 
     /// <summary>1 (highest) to 4 (lowest).</summary>

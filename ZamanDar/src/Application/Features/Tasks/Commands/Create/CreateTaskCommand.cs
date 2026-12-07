@@ -12,6 +12,10 @@ public sealed record CreateTaskCommand : IRequest<int>
 
     public string? Description { get; init; }
 
+    public string? Color { get; init; }
+
+    public DateTimeOffset? RemindAt { get; init; }
+
     public int? AssigneeId { get; init; }
 
     public int? ParentTaskId { get; init; }

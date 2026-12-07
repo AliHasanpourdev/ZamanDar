@@ -21,6 +21,7 @@ public sealed class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand
             CreatorId = request.CreatorId,
             Title = request.Title.Trim(),
             Description = request.Description,
+            Color = request.Color,
             AssigneeId = request.AssigneeId,
             ParentTaskId = request.ParentTaskId,
             Status = request.Status,
@@ -31,6 +32,9 @@ public sealed class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand
             CreatedAt = now,
             UpdatedAt = now,
         };
+
+        if (request.RemindAt is { } remindAt)
+            task.Reminders.Add(new() { RemindAt = remindAt });
 
         _context.Tasks.Add(task);
         await _context.SaveChangesAsync(cancellationToken);

@@ -68,6 +68,15 @@ public class ApplicationDbContextInitialiser
 
         CREATE INDEX IF NOT EXISTS ix_tasks_fts ON tasks
             USING GIN (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(description, '')));
+
+        ALTER TABLE tasks ADD COLUMN IF NOT EXISTS color varchar(7);
+        DO $$
+        BEGIN
+            IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid = 'tasks'::regclass AND conname = 'ck_tasks_color') THEN
+                ALTER TABLE tasks ADD CONSTRAINT ck_tasks_color CHECK (color IS NULL OR color ~ '^#[0-9A-Fa-f]{{6}}$');
+            END IF;
+        END;
+        $$;
         """;
 
     private readonly ILogger<ApplicationDbContextInitialiser> _logger;
@@ -92,7 +101,6 @@ public class ApplicationDbContextInitialiser
         try
         {
             // See https://jasontaylor.dev/ef-core-database-initialisation-strategies
-            await _context.Database.EnsureDeletedAsync();
             await _context.Database.EnsureCreatedAsync();
             await _context.Database.ExecuteSqlRawAsync(SupportingSql);
         }

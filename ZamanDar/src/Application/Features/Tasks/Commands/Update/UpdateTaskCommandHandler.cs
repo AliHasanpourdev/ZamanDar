@@ -28,6 +28,20 @@ public sealed class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand
         task.RecurrenceRule = request.RecurrenceRule;
         task.UpdatedAt = DateTimeOffset.UtcNow;
 
+        if (request.UpdateAppearanceAndReminder)
+        {
+            task.Color = request.Color;
+            var reminders = await _context.Reminders.Where(reminder => reminder.TaskId == task.Id &&
+                    reminder.Channel == Domain.Enums.ReminderChannel.Push)
+                .ToListAsync(cancellationToken);
+            if (reminders.Count != 1 || reminders[0].RemindAt != request.RemindAt)
+            {
+                _context.Reminders.RemoveRange(reminders);
+                if (request.RemindAt is { } remindAt)
+                    _context.Reminders.Add(new() { TaskId = task.Id, RemindAt = remindAt });
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         return true;

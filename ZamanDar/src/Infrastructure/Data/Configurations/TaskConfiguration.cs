@@ -12,7 +12,10 @@ public class TaskConfiguration : IEntityTypeConfiguration<TaskEntity>
     public void Configure(EntityTypeBuilder<TaskEntity> builder)
     {
         builder.ToTable("tasks", table =>
-            table.HasCheckConstraint("ck_tasks_priority", "priority BETWEEN 1 AND 4"));
+        {
+            table.HasCheckConstraint("ck_tasks_priority", "priority BETWEEN 1 AND 4");
+            table.HasCheckConstraint("ck_tasks_color", "color IS NULL OR color ~ '^#[0-9A-Fa-f]{6}$'");
+        });
 
         builder.HasKey(t => t.Id);
 
@@ -23,6 +26,7 @@ public class TaskConfiguration : IEntityTypeConfiguration<TaskEntity>
         builder.Property(t => t.ParentTaskId).HasColumnName("parent_task_id");
         builder.Property(t => t.Title).HasColumnName("title").HasMaxLength(255);
         builder.Property(t => t.Description).HasColumnName("description");
+        builder.Property(t => t.Color).HasColumnName("color").HasMaxLength(7);
         builder.Property(t => t.Status).HasColumnName("status").HasColumnType("task_status");
         builder.Property(t => t.Priority).HasColumnName("priority").HasColumnType("smallint");
         builder.Property(t => t.DueAt).HasColumnName("due_at");
