@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ZamanDar.Application.Common.Interfaces;
 using ZamanDar.Application.Features.Comments.Commands.Create;
 using ZamanDar.Application.Features.Comments.Commands.Create.Dtos;
+using ZamanDar.Application.Features.Comments.Commands.Delete;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -10,6 +11,7 @@ public class Comments : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateComment).RequireAuthorization();
+        groupBuilder.MapDelete(DeleteComment, "{id:int}").RequireAuthorization();
     }
 
     [EndpointSummary("Create a comment")]
@@ -34,5 +36,16 @@ public class Comments : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Comments/{id}", id);
+    }
+
+    [EndpointSummary("Delete a comment")]
+    public static async Task<NoContent> DeleteComment(
+        int id,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        await sender.Send(new DeleteCommentCommand { Id = id }, cancellationToken);
+
+        return TypedResults.NoContent();
     }
 }
