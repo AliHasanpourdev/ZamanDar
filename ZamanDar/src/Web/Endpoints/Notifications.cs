@@ -4,6 +4,8 @@ using ZamanDar.Application.Features.Notifications.Commands.Create.Dtos;
 using ZamanDar.Application.Features.Notifications.Commands.Delete;
 using ZamanDar.Application.Features.Notifications.Commands.Update;
 using ZamanDar.Application.Features.Notifications.Commands.Update.Dtos;
+using ZamanDar.Application.Features.Notifications.Queries.GetAll;
+using ZamanDar.Application.Features.Notifications.Queries.GetAll.Dtos;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -12,6 +14,7 @@ public class Notifications : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateNotification).RequireAuthorization();
+        groupBuilder.MapGet(GetAllNotifications).RequireAuthorization();
         groupBuilder.MapPut(UpdateNotification, "{id:int}").RequireAuthorization();
         groupBuilder.MapDelete(DeleteNotification, "{id:int}").RequireAuthorization();
     }
@@ -32,6 +35,16 @@ public class Notifications : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Notifications/{id}", id);
+    }
+
+    [EndpointSummary("Get all notifications")]
+    public static async Task<Ok<List<NotificationDto>>> GetAllNotifications(
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var notifications = await sender.Send(new GetAllNotificationsQuery(), cancellationToken);
+
+        return TypedResults.Ok(notifications);
     }
 
     [EndpointSummary("Update a notification")]
