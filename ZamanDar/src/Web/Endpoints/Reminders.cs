@@ -1,0 +1,31 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using ZamanDar.Application.Features.Reminders.Commands.Create;
+using ZamanDar.Application.Features.Reminders.Commands.Create.Dtos;
+
+namespace ZamanDar.Web.Endpoints;
+
+public class Reminders : IEndpointGroup
+{
+    public static void Map(RouteGroupBuilder groupBuilder)
+    {
+        groupBuilder.MapPost(CreateReminder).RequireAuthorization();
+    }
+
+    [EndpointSummary("Create a reminder")]
+    public static async Task<Created<int>> CreateReminder(
+        CreateReminderDto request,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var id = await sender.Send(
+            new CreateReminderCommand
+            {
+                TaskId = request.TaskId,
+                RemindAt = request.RemindAt,
+                Channel = request.Channel,
+            },
+            cancellationToken);
+
+        return TypedResults.Created($"/api/Reminders/{id}", id);
+    }
+}
