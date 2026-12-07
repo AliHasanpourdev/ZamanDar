@@ -5,6 +5,8 @@ using ZamanDar.Application.Features.Tags.Commands.Create.Dtos;
 using ZamanDar.Application.Features.Tags.Commands.Delete;
 using ZamanDar.Application.Features.Tags.Commands.Update;
 using ZamanDar.Application.Features.Tags.Commands.Update.Dtos;
+using ZamanDar.Application.Features.Tags.Queries.GetAll;
+using ZamanDar.Application.Features.Tags.Queries.GetAll.Dtos;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -13,6 +15,7 @@ public class Tags : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateTag).RequireAuthorization();
+        groupBuilder.MapGet(GetAllTags).RequireAuthorization();
         groupBuilder.MapPut(UpdateTag, "{id:int}").RequireAuthorization();
         groupBuilder.MapDelete(DeleteTag, "{id:int}").RequireAuthorization();
     }
@@ -39,6 +42,16 @@ public class Tags : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Tags/{id}", id);
+    }
+
+    [EndpointSummary("Get all tags")]
+    public static async Task<Ok<List<TagDto>>> GetAllTags(
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var tags = await sender.Send(new GetAllTagsQuery(), cancellationToken);
+
+        return TypedResults.Ok(tags);
     }
 
     [EndpointSummary("Update a tag")]
