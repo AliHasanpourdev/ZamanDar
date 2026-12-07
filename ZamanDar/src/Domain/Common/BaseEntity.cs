@@ -1,11 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ZamanDar.Domain.Common;
 
 public abstract class BaseEntity
 {
-    // This can easily be modified to be BaseEntity<T> and public T Id to support different key types.
-    // Using non-generic integer types for simplicity
+    // Tables use identity (serial) keys that start at 1 and increase by one.
     public int Id { get; set; }
 
     private readonly List<BaseEvent> _domainEvents = new();
