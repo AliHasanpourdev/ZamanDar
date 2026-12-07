@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 using ZamanDar.Application.Common.Interfaces;
+using ZamanDar.Domain.Enums;
 using ZamanDar.Infrastructure.Data;
 using ZamanDar.Infrastructure.Data.Interceptors;
 using ZamanDar.Infrastructure.Identity;
+using TaskStatus = ZamanDar.Domain.Enums.TaskStatus;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -20,10 +23,26 @@ public static class DependencyInjection
         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
         builder.Services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
 
+        // Enums are stored as native PostgreSQL enum types (project_role, task_status,
+        // reminder_channel). They are mapped on the data source so Npgsql knows the CLR types.
+        var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
+        dataSourceBuilder.MapEnum<ProjectRole>("project_role");
+        dataSourceBuilder.MapEnum<TaskStatus>("task_status");
+        dataSourceBuilder.MapEnum<ReminderChannel>("reminder_channel");
+        var dataSource = dataSourceBuilder.Build();
+
+        builder.Services.AddSingleton(dataSource);
+
         builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
             options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
-            options.UseNpgsql(connectionString);
+            options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>(), npgsql =>
+            {
+                // EF 9+ needs the same mapping here: it drives the model and the database creation.
+                npgsql.MapEnum<ProjectRole>("project_role");
+                npgsql.MapEnum<TaskStatus>("task_status");
+                npgsql.MapEnum<ReminderChannel>("reminder_channel");
+            });
             options.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
         });
 
@@ -44,7 +63,7 @@ public static class DependencyInjection
 
         builder.Services
             .AddIdentityCore<ApplicationUser>()
-            .AddRoles<IdentityRole>()
+            .AddRoles<IdentityRole<int>>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders()
