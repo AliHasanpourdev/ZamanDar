@@ -1,0 +1,3 @@
+nodeLinker: hoisted
+shamefullyHoist: true
+verifyDepsBeforeRun: false

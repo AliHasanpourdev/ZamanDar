@@ -17,9 +17,19 @@ builder.Services.AddRazorPages(options =>
         {
             AttributeRouteModel = new AttributeRouteModel { Template = "groups/{id:int}", Order = -1 }
         })));
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp", policy =>
+        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials());
+});
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Login";
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 // services zone - end
 
@@ -38,10 +48,7 @@ else
 }
 
 app.UseHttpsRedirection();
-app.UseCors(static builder =>
-    builder.AllowAnyMethod()
-        .AllowAnyHeader()
-        .AllowAnyOrigin());
+app.UseCors("AllowReactApp");
 
 app.UseStaticFiles();
 
