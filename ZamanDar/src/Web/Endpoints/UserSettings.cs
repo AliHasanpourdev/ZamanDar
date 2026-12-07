@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ZamanDar.Application.Common.Interfaces;
 using ZamanDar.Application.Features.UserSettings.Commands.Create;
 using ZamanDar.Application.Features.UserSettings.Commands.Create.Dtos;
+using ZamanDar.Application.Features.UserSettings.Commands.Delete;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -10,6 +11,7 @@ public class UserSettings : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateUserSettings).RequireAuthorization();
+        groupBuilder.MapDelete(DeleteUserSettings, "").RequireAuthorization();
     }
 
     [EndpointSummary("Create user settings")]
@@ -36,5 +38,21 @@ public class UserSettings : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/UserSettings/{id}", id);
+    }
+
+    [EndpointSummary("Delete user settings")]
+    public static async Task<Results<NoContent, UnauthorizedHttpResult>> DeleteUserSettings(
+        IUser user,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(user.Id, out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        await sender.Send(new DeleteUserSettingsCommand { UserId = userId }, cancellationToken);
+
+        return TypedResults.NoContent();
     }
 }
