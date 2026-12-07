@@ -5,6 +5,8 @@ using ZamanDar.Application.Features.UserSettings.Commands.Create.Dtos;
 using ZamanDar.Application.Features.UserSettings.Commands.Delete;
 using ZamanDar.Application.Features.UserSettings.Commands.Update;
 using ZamanDar.Application.Features.UserSettings.Commands.Update.Dtos;
+using ZamanDar.Application.Features.UserSettings.Queries.GetAll;
+using ZamanDar.Application.Features.UserSettings.Queries.GetAll.Dtos;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -13,6 +15,7 @@ public class UserSettings : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateUserSettings).RequireAuthorization();
+        groupBuilder.MapGet(GetAllUserSettings).RequireAuthorization();
         groupBuilder.MapPut(UpdateUserSettings, "").RequireAuthorization();
         groupBuilder.MapDelete(DeleteUserSettings, "").RequireAuthorization();
     }
@@ -41,6 +44,16 @@ public class UserSettings : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/UserSettings/{id}", id);
+    }
+
+    [EndpointSummary("Get all user settings")]
+    public static async Task<Ok<List<UserSettingsDto>>> GetAllUserSettings(
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var settings = await sender.Send(new GetAllUserSettingsQuery(), cancellationToken);
+
+        return TypedResults.Ok(settings);
     }
 
     [EndpointSummary("Update user settings")]
