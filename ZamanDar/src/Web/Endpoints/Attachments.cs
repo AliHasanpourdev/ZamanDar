@@ -5,6 +5,8 @@ using ZamanDar.Application.Features.Attachments.Commands.Create.Dtos;
 using ZamanDar.Application.Features.Attachments.Commands.Delete;
 using ZamanDar.Application.Features.Attachments.Commands.Update;
 using ZamanDar.Application.Features.Attachments.Commands.Update.Dtos;
+using ZamanDar.Application.Features.Attachments.Queries.GetAll;
+using ZamanDar.Application.Features.Attachments.Queries.GetAll.Dtos;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -13,6 +15,7 @@ public class Attachments : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateAttachment).RequireAuthorization();
+        groupBuilder.MapGet(GetAllAttachments).RequireAuthorization();
         groupBuilder.MapPut(UpdateAttachment, "{id:int}").RequireAuthorization();
         groupBuilder.MapDelete(DeleteAttachment, "{id:int}").RequireAuthorization();
     }
@@ -42,6 +45,16 @@ public class Attachments : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Attachments/{id}", id);
+    }
+
+    [EndpointSummary("Get all attachments")]
+    public static async Task<Ok<List<AttachmentDto>>> GetAllAttachments(
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var attachments = await sender.Send(new GetAllAttachmentsQuery(), cancellationToken);
+
+        return TypedResults.Ok(attachments);
     }
 
     [EndpointSummary("Update an attachment")]
