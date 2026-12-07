@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ZamanDar.Application.Common.Interfaces;
 using ZamanDar.Application.Features.Tags.Commands.Create;
 using ZamanDar.Application.Features.Tags.Commands.Create.Dtos;
+using ZamanDar.Application.Features.Tags.Commands.Delete;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -10,6 +11,7 @@ public class Tags : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateTag).RequireAuthorization();
+        groupBuilder.MapDelete(DeleteTag, "{id:int}").RequireAuthorization();
     }
 
     [EndpointSummary("Create a tag")]
@@ -34,5 +36,16 @@ public class Tags : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Tags/{id}", id);
+    }
+
+    [EndpointSummary("Delete a tag")]
+    public static async Task<NoContent> DeleteTag(
+        int id,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        await sender.Send(new DeleteTagCommand { Id = id }, cancellationToken);
+
+        return TypedResults.NoContent();
     }
 }
