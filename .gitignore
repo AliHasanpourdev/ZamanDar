@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Developer-specific settings (never commit credentials)
+ZamanDar/tests/Application.FunctionalTests/appsettings.Local.json

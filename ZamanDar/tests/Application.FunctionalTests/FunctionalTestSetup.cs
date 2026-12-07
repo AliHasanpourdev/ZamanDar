@@ -30,16 +30,19 @@ public class FunctionalTestSetup
 
     private static string GetConnectionString()
     {
+        // appsettings.Local.json is developer-specific and git-ignored; it overrides the shared
+        // template so real credentials never end up in source control.
         var configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: true)
+            .AddJsonFile("appsettings.Local.json", optional: true)
             .AddEnvironmentVariables()
             .Build();
 
         return configuration.GetConnectionString(Services.Database)
             ?? throw new InvalidOperationException(
-                $"Connection string '{Services.Database}' is not configured. Configure it in " +
-                "tests/Application.FunctionalTests/appsettings.json or through the " +
+                $"Connection string '{Services.Database}' is not configured. Set it in " +
+                "tests/Application.FunctionalTests/appsettings.Local.json (git-ignored) or through the " +
                 $"ConnectionStrings__{Services.Database} environment variable.");
     }
 }

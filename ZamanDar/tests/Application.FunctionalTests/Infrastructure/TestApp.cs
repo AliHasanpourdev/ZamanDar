@@ -57,11 +57,11 @@ public static class TestApp
 
         if (roles.Length > 0)
         {
-            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
 
             foreach (var role in roles)
             {
-                await roleManager.CreateAsync(new IdentityRole(role));
+                await roleManager.CreateAsync(new IdentityRole<int>(role));
             }
 
             await userManager.AddToRolesAsync(user, roles);
@@ -69,7 +69,7 @@ public static class TestApp
 
         if (result.Succeeded)
         {
-            _userId = user.Id;
+            _userId = user.Id.ToString();
             _roles = [.. roles];
             return _userId;
         }
