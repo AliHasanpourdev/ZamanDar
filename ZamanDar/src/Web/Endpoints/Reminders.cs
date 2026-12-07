@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ZamanDar.Application.Features.Reminders.Commands.Create;
 using ZamanDar.Application.Features.Reminders.Commands.Create.Dtos;
+using ZamanDar.Application.Features.Reminders.Commands.Delete;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -9,6 +10,7 @@ public class Reminders : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateReminder).RequireAuthorization();
+        groupBuilder.MapDelete(DeleteReminder, "{id:int}").RequireAuthorization();
     }
 
     [EndpointSummary("Create a reminder")]
@@ -27,5 +29,16 @@ public class Reminders : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Reminders/{id}", id);
+    }
+
+    [EndpointSummary("Delete a reminder")]
+    public static async Task<NoContent> DeleteReminder(
+        int id,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        await sender.Send(new DeleteReminderCommand { Id = id }, cancellationToken);
+
+        return TypedResults.NoContent();
     }
 }
