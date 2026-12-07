@@ -10,9 +10,11 @@ builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
+// services zone - end
 
 var app = builder.Build();
 
+//midleware zone - begine
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -42,5 +44,7 @@ app.MapDefaultEndpoints();
 app.MapEndpoints(typeof(Program).Assembly);
 
 app.MapFallbackToFile("index.html");
+
+//midleware zone - end
 
 app.Run();
