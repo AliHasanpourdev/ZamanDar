@@ -5,6 +5,8 @@ using ZamanDar.Application.Features.Tasks.Commands.Create.Dtos;
 using ZamanDar.Application.Features.Tasks.Commands.Delete;
 using ZamanDar.Application.Features.Tasks.Commands.Update;
 using ZamanDar.Application.Features.Tasks.Commands.Update.Dtos;
+using ZamanDar.Application.Features.Tasks.Queries.GetAll;
+using ZamanDar.Application.Features.Tasks.Queries.GetAll.Dtos;
 
 namespace ZamanDar.Web.Endpoints;
 
@@ -13,6 +15,7 @@ public class Tasks : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateTask).RequireAuthorization();
+        groupBuilder.MapGet(GetAllTasks).RequireAuthorization();
         groupBuilder.MapPut(UpdateTask, "{id:int}").RequireAuthorization();
         groupBuilder.MapDelete(DeleteTask, "{id:int}").RequireAuthorization();
     }
@@ -47,6 +50,16 @@ public class Tasks : IEndpointGroup
             cancellationToken);
 
         return TypedResults.Created($"/api/Tasks/{id}", id);
+    }
+
+    [EndpointSummary("Get all tasks")]
+    public static async Task<Ok<List<TaskDto>>> GetAllTasks(
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var tasks = await sender.Send(new GetAllTasksQuery(), cancellationToken);
+
+        return TypedResults.Ok(tasks);
     }
 
     [EndpointSummary("Update a task")]
