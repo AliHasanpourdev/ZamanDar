@@ -11,6 +11,12 @@ public class FunctionalTestSetup
 
     private static WebApiFactory? _factory;
 
+    internal static HttpClient CreateClient() => _factory!.CreateClient(new()
+    {
+        AllowAutoRedirect = false,
+        BaseAddress = new Uri("https://localhost")
+    });
+
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {

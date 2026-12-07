@@ -1,0 +1,22 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<section class="auth panel">
+    <h1>Sign in</h1>
+    <p>Organize your groups and keep every task on time.</p>
+    @if (Request.Query["registered"] == "1")
+    {
+        <p role="status">Account created successfully. Sign in to continue.</p>
+    }
+    <form method="post">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" autocomplete="email" required />
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="current-password" required />
+        <button type="submit">Sign in</button>
+    </form>
+    <p>Don't have an account? <a asp-page="/Register">Create one</a></p>
+</section>

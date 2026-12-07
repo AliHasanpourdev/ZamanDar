@@ -1,0 +1,20 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create account";
+}
+<section class="auth panel">
+    <h1>Create account</h1>
+    <form method="post">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" autocomplete="email" required />
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="new-password" minlength="6" required />
+        <small>Use at least 6 characters with uppercase, lowercase, a number, and a symbol.</small>
+        <label asp-for="Input.ConfirmPassword"></label>
+        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" required />
+        <button type="submit">Create account</button>
+    </form>
+    <p>Already have an account? <a asp-page="/Login">Sign in</a></p>
+</section>

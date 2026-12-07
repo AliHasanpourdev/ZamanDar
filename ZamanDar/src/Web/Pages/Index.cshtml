@@ -1,0 +1,129 @@
+@page
+@model IndexModel
+@using WorkStatus = ZamanDar.Domain.Enums.TaskStatus
+@{
+    var group = Model.Group;
+    var editing = Model.EditingTask;
+    ViewData["Title"] = group?.Name ?? "Home";
+    var taskStatus = editing?.Status ?? WorkStatus.Todo;
+    var taskPriority = editing?.Priority switch { <= 1 => 1, >= 4 => 4, _ => 2 };
+}
+<div asp-validation-summary="All" role="alert"></div>
+@if (group is null)
+{
+    <h1>Home</h1>
+    <form method="post" asp-page="/Index" asp-page-handler="SaveGroup" class="panel row add-group">
+        <label for="name">Group name</label>
+        <input id="name" name="name" maxlength="100" required />
+        <label for="groupColor">Color</label>
+        <input id="groupColor" type="color" name="color" value="#2347ad" />
+        <button type="submit">Add group</button>
+    </form>
+    @if (Model.Groups.Count == 0)
+    {
+        <p>No groups yet.</p>
+    }
+    <ul class="group-list" aria-label="Groups">
+    @foreach (var item in Model.Groups)
+    {
+        <li>
+            <a class="group-card group-bar" style="--accent: @(item.Color ?? "#2347ad")"
+               asp-page="/Index" asp-route-id="@item.Id">
+                <span>@item.Name</span><span aria-hidden="true">›</span>
+            </a>
+        </li>
+    }
+    </ul>
+}
+else
+{
+    <a asp-page="/Index" asp-route-id="">Back to Home</a>
+    <h1 class="panel group-card" style="--accent: @(group.Color ?? "#2347ad")">@group.Name</h1>
+    <div class="row">
+        <a asp-page="/Index" asp-route-id="@group.Id" asp-route-editGroup="true">Edit group</a>
+        <details>
+            <summary>Delete group</summary>
+            <form method="post" asp-page-handler="DeleteGroup" asp-route-id="@group.Id">
+                <p>Delete this group and its tasks?</p>
+                <button class="danger" type="submit">Confirm deletion</button>
+            </form>
+        </details>
+    </div>
+    @if (Model.EditingGroup)
+    {
+        <form method="post" asp-page-handler="SaveGroup" asp-route-id="@group.Id" class="panel row">
+            <label for="name">Group name</label>
+            <input id="name" name="name" value="@group.Name" maxlength="100" required />
+            <label for="groupColor">Color</label>
+            <input id="groupColor" type="color" name="color" value="@(group.Color ?? "#2347ad")" />
+            <button type="submit">Save group</button>
+            <a asp-page="/Index" asp-route-id="@group.Id">Cancel</a>
+        </form>
+    }
+    <form method="get" asp-page="/Index" asp-route-id="@group.Id" class="panel row">
+        <input type="hidden" name="id" value="@group.Id" />
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">All</option>
+            <option value="Todo" selected="@(Request.Query["status"] == "Todo")">To do</option>
+            <option value="InProgress" selected="@(Request.Query["status"] == "InProgress")">Doing</option>
+            <option value="Done" selected="@(Request.Query["status"] == "Done")">Done</option>
+        </select>
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+            <option value="">All</option>
+            <option value="1" selected="@(Request.Query["priority"] == "1")">High</option>
+            <option value="2" selected="@(Request.Query["priority"] == "2")">Medium</option>
+            <option value="4" selected="@(Request.Query["priority"] == "4")">Low</option>
+        </select>
+        <button type="submit">Filter</button>
+        <a asp-page="/Index" asp-route-id="@group.Id">Clear</a>
+    </form>
+    <details id="task-form" class="panel" open="@(editing is not null || Model.ParentTaskId.HasValue || !ViewData.ModelState.IsValid)">
+        <summary>@(editing is not null ? "Edit task" : Model.ParentTaskId.HasValue ? "New subtask" : "New task")</summary>
+        <form method="post" asp-page-handler="SaveTask" asp-route-id="@group.Id" asp-route-taskId="@editing?.Id">
+            <input type="hidden" name="parentTaskId" value="@Model.ParentTaskId" />
+            <label for="title">Title</label>
+            <input id="title" name="input.Title" value="@editing?.Title" maxlength="200" required />
+            <label for="description">Description</label>
+            <textarea id="description" name="input.Description">@editing?.Description</textarea>
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus" name="input.Status">
+                <option value="Todo" selected="@(taskStatus == WorkStatus.Todo)">To do</option>
+                <option value="InProgress" selected="@(taskStatus == WorkStatus.InProgress)">Doing</option>
+                <option value="@WorkStatus.Done" selected="@(taskStatus == WorkStatus.Done)">Done</option>
+                @if (taskStatus > WorkStatus.Done)
+                {
+                    <option value="@taskStatus" selected>@taskStatus</option>
+                }
+            </select>
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority" name="input.Priority">
+                <option value="1" selected="@(taskPriority == 1)">High</option>
+                <option value="@(editing?.Priority == 3 ? 3 : 2)" selected="@(taskPriority == 2)">Medium</option>
+                <option value="4" selected="@(taskPriority == 4)">Low</option>
+            </select>
+            <label for="dueDate">Due date</label>
+            <input id="dueDate" type="date" name="input.DueDate" value="@(editing?.DueAt?.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" />
+            <label for="taskColor">Color</label>
+            <input id="taskColor" type="color" name="input.Color" value="@(editing?.Color ?? "#2347ad")" />
+            <label for="remindAt">Reminder (UTC)</label>
+            <input id="remindAt" type="datetime-local" name="input.RemindAt" value="@(editing?.RemindAt?.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture))" />
+            <div class="row">
+                <button type="submit">Save task</button>
+                @if (editing is not null || Model.ParentTaskId.HasValue)
+                {
+                    <a asp-page="/Index" asp-route-id="@group.Id">Cancel</a>
+                }
+            </div>
+        </form>
+    </details>
+    @if (Model.Tasks.Count == 0)
+    {
+        <p>No matching tasks.</p>
+    }
+    @foreach (var task in Model.Tasks)
+    {
+        <partial name="_TaskCard" model="(task, Model.Children, Model.ExpandedTasks)" />
+    }
+}

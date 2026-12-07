@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Scalar.AspNetCore;
 using ZamanDar.Infrastructure.Data;
 
@@ -10,6 +11,16 @@ builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
+builder.Services.AddRazorPages(options =>
+    options.Conventions.AddPageRouteModelConvention("/Index", page =>
+        page.Selectors.Add(new SelectorModel
+        {
+            AttributeRouteModel = new AttributeRouteModel { Template = "groups/{id:int}", Order = -1 }
+        })));
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Login";
+});
 // services zone - end
 
 var app = builder.Build();
@@ -32,7 +43,7 @@ app.UseCors(static builder =>
         .AllowAnyHeader()
         .AllowAnyOrigin());
 
-app.UseFileServer();
+app.UseStaticFiles();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
@@ -45,7 +56,7 @@ app.UseAuthorization();
 app.MapDefaultEndpoints();
 app.MapEndpoints(typeof(Program).Assembly);
 
-app.MapFallbackToFile("index.html");
+app.MapRazorPages();
 
 //midleware zone - end
 

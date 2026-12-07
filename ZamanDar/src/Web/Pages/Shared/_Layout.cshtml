@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · ZamanDar</title>
+    <link rel="stylesheet" href="~/zaman.css" asp-append-version="true" />
+</head>
+<body>
+<header><nav>
+    <a asp-page="/Index">ZamanDar</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form method="post" asp-page="/Login" asp-page-handler="Logout">
+            <button type="submit">Sign out</button>
+        </form>
+    }
+</nav></header>
+<main>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <aside id="task-reminders" class="panel reminder" aria-live="polite" data-url="@Url.Page("/Index", "Reminders", new { id = (int?)null })" hidden>
+            <strong>Task reminders</strong>
+            <ul></ul>
+        </aside>
+    }
+    @RenderBody()
+</main>
+<script src="~/zaman.js" asp-append-version="true" defer></script>
+</body>
+</html>

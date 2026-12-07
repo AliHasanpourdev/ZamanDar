@@ -1,0 +1,57 @@
+@using ZamanDar.Application.Features.Tasks.Queries.GetAll.Dtos
+@using WorkStatus = ZamanDar.Domain.Enums.TaskStatus
+@model (TaskDto Task, ILookup<int?, TaskDto> Children, IReadOnlySet<int> ExpandedTasks)
+@{
+    var task = Model.Task;
+    var completed = task.Status == WorkStatus.Done;
+}
+<article id="task-@task.Id" class="panel task-card" style="--accent: @(task.Color ?? "#2347ad")">
+    <form class="task-toggle" method="post" asp-page="/Index" asp-page-handler="ToggleTask" asp-route-id="@task.ProjectId" asp-route-taskId="@task.Id">
+            <input type="checkbox" class="task-checkbox" name="completed" value="true" checked="@completed" aria-label="Mark @task.Title as done" />
+            <noscript><button type="submit">Save</button></noscript>
+    </form>
+    <details class="task-details" open="@Model.ExpandedTasks.Contains(task.Id)">
+        <summary class="task-summary">
+            <span class="task-title">@task.Title</span>
+            <span class="task-reminder">@(task.RemindAt.HasValue ? FormatDate(task.RemindAt) : "No reminder")</span>
+            <span class="task-chevron" aria-hidden="true">›</span>
+        </summary>
+        <div class="task-body">
+    <p>@task.Description</p>
+    <p>
+        <span class="badge">@(task.Status switch { WorkStatus.Todo => "To do", WorkStatus.InProgress => "Doing", _ => task.Status.ToString() })</span>
+        <span class="badge">@(task.Priority switch { <= 1 => "High", >= 4 => "Low", _ => "Medium" })</span>
+        @(task.DueAt?.UtcDateTime.ToString("MMM d, yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US")) ?? "No due date")
+    </p>
+    <dl class="task-dates">
+        <dt>Created</dt><dd>@FormatDate(task.CreatedAt)</dd>
+        <dt>Updated</dt><dd>@FormatDate(task.UpdatedAt)</dd>
+        <dt>Reminder</dt><dd>@FormatDate(task.RemindAt)</dd>
+    </dl>
+    <div class="row">
+        <a asp-page="/Index" asp-route-id="@task.ProjectId" asp-route-editTask="@task.Id" asp-fragment="task-form">Edit</a>
+        <a asp-page="/Index" asp-route-id="@task.ProjectId" asp-route-parentTaskId="@task.Id" asp-fragment="task-form">Add subtask</a>
+        <details>
+            <summary>Delete task</summary>
+            <form method="post" asp-page="/Index" asp-page-handler="DeleteTask" asp-route-id="@task.ProjectId" asp-route-taskId="@task.Id">
+                <button class="danger" type="submit">Confirm deletion</button>
+            </form>
+        </details>
+    </div>
+    @if (Model.Children.Contains(task.Id))
+    {
+        <div class="subtasks">
+        @foreach (var child in Model.Children[task.Id])
+        {
+            <partial name="_TaskCard" model="(child, Model.Children, Model.ExpandedTasks)" />
+        }
+        </div>
+    }
+        </div>
+    </details>
+</article>
+
+@functions {
+    private static string FormatDate(DateTimeOffset? value) => value?.UtcDateTime.ToString(
+        "yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+}
