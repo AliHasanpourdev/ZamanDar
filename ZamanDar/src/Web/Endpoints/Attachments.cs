@@ -1,0 +1,41 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using ZamanDar.Application.Common.Interfaces;
+using ZamanDar.Application.Features.Attachments.Commands.Create;
+using ZamanDar.Application.Features.Attachments.Commands.Create.Dtos;
+
+namespace ZamanDar.Web.Endpoints;
+
+public class Attachments : IEndpointGroup
+{
+    public static void Map(RouteGroupBuilder groupBuilder)
+    {
+        groupBuilder.MapPost(CreateAttachment).RequireAuthorization();
+    }
+
+    [EndpointSummary("Create an attachment")]
+    public static async Task<Results<Created<int>, UnauthorizedHttpResult>> CreateAttachment(
+        CreateAttachmentDto request,
+        IUser user,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(user.Id, out var uploadedBy))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var id = await sender.Send(
+            new CreateAttachmentCommand
+            {
+                TaskId = request.TaskId,
+                UploadedBy = uploadedBy,
+                FileName = request.FileName,
+                FileUrl = request.FileUrl,
+                MimeType = request.MimeType,
+                SizeBytes = request.SizeBytes,
+            },
+            cancellationToken);
+
+        return TypedResults.Created($"/api/Attachments/{id}", id);
+    }
+}
