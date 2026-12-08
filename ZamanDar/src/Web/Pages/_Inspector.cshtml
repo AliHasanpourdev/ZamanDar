@@ -1,0 +1,73 @@
+@model IndexModel
+@{
+    var selected = Model.SelectedTask!;
+    var project = Model.Groups.First(group => group.Id == selected.ProjectId);
+}
+<aside id="task-inspector" class="task-inspector" aria-label="@Ui.Text("جزئیات کار", "Task details")">
+    <div class="inspector-heading">
+        <a class="project-chip" style="--accent:@(project.Color ?? "#5846d9")" asp-page="/Index" asp-route-id="@project.Id"><bdi>@project.Name</bdi></a>
+        <a class="icon-link" asp-page="/Index" asp-route-id="@Model.Group?.Id" asp-route-view="@(Model.Group is null ? Model.WorkspaceView : null)" asp-route-q="@Model.Search" aria-label="@Ui.Text("بستن جزئیات", "Close details")">×</a>
+    </div>
+    <h2><bdi>@selected.Title</bdi></h2>
+    <div class="inspector-meta">
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@selected.ProjectId" asp-route-editTask="@selected.Id" asp-fragment="task-form">▦ @Ui.Text("مهلت", "Due") <bdi>@Ui.Date(selected.DueAt, false)</bdi></a>
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@selected.ProjectId" asp-route-editTask="@selected.Id" asp-fragment="task-form">⚑ @Ui.Text("اولویت", "Priority") <bdi>@selected.Priority</bdi></a>
+    </div>
+    <section>
+        <h3>@Ui.Text("پیش‌نیازها", "Prerequisites")</h3>
+        @foreach (var prerequisite in Model.Prerequisites)
+        {
+            <form class="row" method="post" asp-page="/Index" asp-page-handler="SetDependency" asp-route-id="@selected.ProjectId" asp-route-taskId="@selected.Id">
+                <input type="hidden" name="prerequisiteId" value="@prerequisite.Id" />
+                <input type="hidden" name="remove" value="true" />
+                <a asp-page="/Index" asp-route-id="@selected.ProjectId" asp-route-openTask="@prerequisite.Id" asp-fragment="task-inspector"><bdi>@prerequisite.Title</bdi></a>
+                <button class="button-secondary" type="submit">@Ui.Text("برداشتن پیش‌نیاز", "Remove prerequisite")</button>
+            </form>
+        }
+        @if (Model.AvailablePrerequisites.Count > 0)
+        {
+            <form class="row" method="post" asp-page="/Index" asp-page-handler="SetDependency" asp-route-id="@selected.ProjectId" asp-route-taskId="@selected.Id">
+                <select name="prerequisiteId" required aria-label="@Ui.Text("انتخاب پیش‌نیاز", "Choose a prerequisite")">
+                    <option value="">@Ui.Text("انتخاب یک کار از این گروه", "Choose a task from this project")</option>
+                    @foreach (var prerequisite in Model.AvailablePrerequisites)
+                    {
+                        <option value="@prerequisite.Id" dir="auto">@prerequisite.Title</option>
+                    }
+                </select>
+                <button class="button-secondary" type="submit">@Ui.Text("افزودن پیش‌نیاز", "Add prerequisite")</button>
+            </form>
+        }
+    </section>
+    <section><h3>@Ui.Text("توضیحات", "Description")</h3><p dir="auto">@(selected.Description ?? "—")</p></section>
+    <section>
+        <h3>@Ui.Text("زیرکارها", "Subtasks") <bdi>(@Model.Children[selected.Id].Count())</bdi></h3>
+        @foreach (var child in Model.Children[selected.Id])
+        {
+            <partial name="_TaskCard" model="(child, Model.Children, Model.ExpandedTasks)" />
+        }
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@selected.ProjectId" asp-route-parentTaskId="@selected.Id" asp-fragment="task-form">@Ui.Text("افزودن زیرکار", "Add subtask")</a>
+        @if (Model.HasOpenSubtasks)
+        {
+            <form method="post" asp-page="/Index" asp-page-handler="CompleteSubtasks" asp-route-id="@selected.ProjectId" asp-route-taskId="@selected.Id">
+                <button class="button-secondary" type="submit">@Ui.Text("تکمیل همهٔ زیرکارهای باز", "Complete all open subtasks")</button>
+            </form>
+        }
+    </section>
+    <section>
+        <p>♧ @Ui.Text("یادآوری", "Reminder") <bdi>@Ui.Date(selected.RemindAt)</bdi>
+        @if (selected.MinutesBeforeDue is int minutes)
+        {
+            <span>(<bdi>@minutes</bdi> @Ui.Text("دقیقه قبل از مهلت", "min before deadline"))</span>
+        }
+        </p>
+        <p class="task-reminder">@Ui.Text("ایجاد", "Created"): <bdi>@Ui.Date(selected.CreatedAt)</bdi></p>
+        <p class="task-reminder">@Ui.Text("آخرین ویرایش", "Last updated"): <bdi>@Ui.Date(selected.UpdatedAt)</bdi></p>
+    </section>
+    <partial name="_InspectorTags" model="Model" />
+    <details>
+        <summary class="button inspector-delete">@Ui.Text("حذف کار", "Delete task")</summary>
+        <form method="post" asp-page="/Index" asp-page-handler="DeleteTask" asp-route-id="@selected.ProjectId" asp-route-taskId="@selected.Id">
+            <button class="danger" type="submit">@Ui.Text("تأیید حذف", "Confirm deletion")</button>
+        </form>
+    </details>
+</aside>

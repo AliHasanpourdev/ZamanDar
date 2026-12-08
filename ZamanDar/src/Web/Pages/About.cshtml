@@ -1,0 +1,10 @@
+@page
+@{
+    ViewData["Title"] = Ui.Text("درباره ما", "About");
+}
+<section class="panel about">
+    <h1>@ViewData["Title"]</h1>
+    <p>@Ui.Text("زمان‌دار ابزاری برای مرتب کردن کارها و پیگیری زمان انجام آن‌هاست.", "ZamanDar helps you organize your work and keep track of when it needs to get done.")</p>
+    <p>@Ui.Text("کارها را در گروه‌ها دسته‌بندی کن، آن‌ها را به زیرکارهای کوچک‌تر تقسیم کن و برای کارهای مهم یادآوری بگذار.", "Organize tasks into groups, break them into smaller subtasks, and set reminders for important work.")</p>
+    <a class="button button-secondary" asp-page="/Index">@Ui.Text("بازگشت به خانه", "Back to home")</a>
+</section>

@@ -16,6 +16,7 @@ internal sealed class TestApplicationDbContext : DbContext, IApplicationDbContex
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
 
     public DbSet<TaskEntity> Tasks => Set<TaskEntity>();
+    public DbSet<TaskDependency> TaskDependencies => Set<TaskDependency>();
 
     public DbSet<Tag> Tags => Set<Tag>();
 
@@ -42,6 +43,11 @@ internal sealed class TestApplicationDbContext : DbContext, IApplicationDbContex
     {
         modelBuilder.Entity<ProjectMember>().HasKey(member => new { member.ProjectId, member.UserId });
         modelBuilder.Entity<TaskTag>().HasKey(taskTag => new { taskTag.TaskId, taskTag.TagId });
+        modelBuilder.Entity<TaskDependency>().HasKey(link => new { link.TaskId, link.PrerequisiteId });
+        modelBuilder.Entity<TaskDependency>().HasOne(link => link.Task).WithMany(task => task.Dependencies)
+            .HasForeignKey(link => link.TaskId);
+        modelBuilder.Entity<TaskDependency>().HasOne(link => link.Prerequisite).WithMany()
+            .HasForeignKey(link => link.PrerequisiteId);
         modelBuilder.Entity<UserSettings>().HasKey(settings => settings.UserId);
 
         base.OnModelCreating(modelBuilder);

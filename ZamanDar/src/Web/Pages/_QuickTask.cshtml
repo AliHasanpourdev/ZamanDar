@@ -1,0 +1,27 @@
+@model IndexModel
+@if (Model.Groups.Count == 0)
+{
+    <a class="quick-task button" asp-page="/Index" asp-route-view="projects"><span aria-hidden="true">＋</span> @Ui.Text("برای افزودن کار، گروه بساز", "Create a project to add tasks")</a>
+}
+else
+{
+    <form id="quick-task" class="quick-task" method="post" asp-page="/Index" asp-page-handler="QuickAdd">
+        <span aria-hidden="true">＋</span>
+        <input name="title" maxlength="200" dir="auto" required placeholder="@Ui.Text("افزودن کار…", "Add a task…")" aria-label="@Ui.Text("عنوان کار جدید", "New task title")" />
+        <input type="hidden" name="view" value="@Model.WorkspaceView" />
+        @if (Model.Group is { } group)
+        {
+            <input type="hidden" name="id" value="@group.Id" />
+        }
+        else
+        {
+            <select name="id" aria-label="@Ui.Text("گروه", "Project")">
+                @foreach (var item in Model.Groups)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </select>
+        }
+        <button type="submit" aria-label="@Ui.Text("افزودن کار", "Add task")"><span class="group-arrow" aria-hidden="true">→</span></button>
+    </form>
+}

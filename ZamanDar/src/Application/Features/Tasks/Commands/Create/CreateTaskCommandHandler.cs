@@ -33,8 +33,10 @@ public sealed class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand
             UpdatedAt = now,
         };
 
-        if (request.RemindAt is { } remindAt)
-            task.Reminders.Add(new() { RemindAt = remindAt });
+        var reminderTime = request.MinutesBeforeDue is int minutes
+            ? Domain.Entities.Reminder.RelativeTime(request.DueAt, minutes) : request.RemindAt;
+        if (reminderTime is { } remindAt)
+            task.Reminders.Add(new() { RemindAt = remindAt, MinutesBeforeDue = request.MinutesBeforeDue });
 
         _context.Tasks.Add(task);
         await _context.SaveChangesAsync(cancellationToken);

@@ -1,22 +1,22 @@
 @page
 @model LoginModel
 @{
-    ViewData["Title"] = "Sign in";
+    ViewData["Title"] = Ui.Text("ورود", "Sign in");
 }
 <section class="auth panel">
-    <h1>Sign in</h1>
-    <p>Organize your groups and keep every task on time.</p>
+    <h1>@Ui.Text("ورود", "Sign in")</h1>
+    <p>@Ui.Text("گروه‌ها و کارهایت را یک‌جا مدیریت کن.", "Manage your groups and tasks in one place.")</p>
     @if (Request.Query["registered"] == "1")
     {
-        <p role="status">Account created successfully. Sign in to continue.</p>
+        <p class="notice" role="status">@Ui.Text("حساب ساخته شد. برای ادامه وارد شو.", "Your account is ready. Sign in to continue.")</p>
     }
     <form method="post">
         <div asp-validation-summary="All" role="alert"></div>
-        <label asp-for="Input.Email"></label>
-        <input asp-for="Input.Email" autocomplete="email" required />
-        <label asp-for="Input.Password"></label>
-        <input asp-for="Input.Password" autocomplete="current-password" required />
-        <button type="submit">Sign in</button>
+        <label asp-for="Input.Email">@Ui.Text("ایمیل", "Email")</label>
+        <input asp-for="Input.Email" dir="ltr" autocomplete="email" required />
+        <label asp-for="Input.Password">@Ui.Text("رمز عبور", "Password")</label>
+        <input asp-for="Input.Password" dir="ltr" autocomplete="current-password" required />
+        <button class="auth-submit" type="submit">@Ui.Text("ورود", "Sign in")</button>
     </form>
-    <p>Don't have an account? <a asp-page="/Register">Create one</a></p>
+    <p>@Ui.Text("حساب کاربری نداری؟", "Don't have an account?") <a class="button button-secondary" asp-page="/Register">@Ui.Text("ثبت‌نام", "Register")</a></p>
 </section>

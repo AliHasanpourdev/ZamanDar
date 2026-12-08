@@ -48,6 +48,11 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization(options => options
+    .SetDefaultCulture("en-US")
+    .AddSupportedCultures("en-US")
+    .AddSupportedUICultures("fa-IR", "en-US")
+    .DefaultRequestCulture = new("en-US", "fa-IR"));
 app.UseCors("AllowReactApp");
 
 app.UseStaticFiles();

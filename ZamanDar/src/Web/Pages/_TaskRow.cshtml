@@ -1,0 +1,28 @@
+@using ZamanDar.Application.Features.Tasks.Queries.GetAll.Dtos
+@using WorkStatus = ZamanDar.Domain.Enums.TaskStatus
+@model (TaskDto Task, bool Selected, string Project, string? ProjectColor, string View, string? Search)
+@{
+    var task = Model.Task;
+    var done = task.Status == WorkStatus.Done;
+}
+<article id="task-@task.Id" class="task-row @(done ? "is-done" : "") @(Model.Selected ? "is-selected" : "")" style="--accent: @(task.Color ?? "#5846d9")">
+    <form method="post" asp-page="/Index" asp-page-handler="ToggleTask" asp-route-id="@task.ProjectId" asp-route-taskId="@task.Id">
+        <input type="checkbox" class="task-checkbox" name="completed" value="true" checked="@done" aria-label="@Ui.Text("وضعیت انجام کار", "Task completion"): @task.Title" />
+        <noscript><button type="submit">@Ui.Text("ذخیره", "Save")</button></noscript>
+    </form>
+    <a asp-page="/Index" asp-route-id="@(Model.View == "group" ? task.ProjectId : (int?)null)"
+       asp-route-view="@(Model.View == "group" ? null : Model.View)" asp-route-q="@Model.Search"
+       asp-route-openTask="@task.Id" asp-fragment="task-inspector" aria-current="@(Model.Selected ? "true" : null)">
+        <bdi class="task-title">@task.Title</bdi>
+        <bdi class="project-chip" style="--accent:@(Model.ProjectColor ?? "#5846d9")">@Model.Project</bdi>
+        @if (task.Priority == 1)
+        {
+            <span class="high-priority" title="@Ui.Text("اولویت زیاد", "High priority")">!</span>
+        }
+        @if ((task.DueAt ?? task.RemindAt) is { } time)
+        {
+            <bdi class="task-reminder">◷ @time.UtcDateTime.ToString(Ui.Text("HH:mm", "h:mm tt"), System.Globalization.CultureInfo.CurrentUICulture)</bdi>
+        }
+        <span class="group-arrow" aria-hidden="true">›</span>
+    </a>
+</article>

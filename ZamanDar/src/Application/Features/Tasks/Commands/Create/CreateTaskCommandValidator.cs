@@ -12,5 +12,10 @@ public sealed class CreateTaskCommandValidator : AbstractValidator<CreateTaskCom
         RuleFor(x => x.Priority).InclusiveBetween((short)1, (short)4);
         RuleFor(x => x.Status).IsInEnum();
         RuleFor(x => x.RecurrenceRule).MaximumLength(255);
+        RuleFor(x => x.MinutesBeforeDue)
+            .Must((request, minutes) => request.RemindAt is null &&
+                Domain.Entities.Reminder.RelativeTime(request.DueAt, minutes!.Value) is not null)
+            .When(x => x.MinutesBeforeDue.HasValue)
+            .WithMessage("A relative reminder needs a deadline and cannot have a fixed reminder time.");
     }
 }

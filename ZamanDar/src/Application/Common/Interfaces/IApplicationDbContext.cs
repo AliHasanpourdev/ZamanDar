@@ -11,6 +11,7 @@ public interface IApplicationDbContext
     DbSet<ProjectMember> ProjectMembers { get; }
 
     DbSet<TaskEntity> Tasks { get; }
+    DbSet<TaskDependency> TaskDependencies { get; }
 
     DbSet<Tag> Tags { get; }
 

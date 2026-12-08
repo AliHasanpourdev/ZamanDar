@@ -1,0 +1,16 @@
+@model string
+@{
+    var entries = new[] {
+        ("inbox", "▱", Ui.Text("صندوق ورودی", "Inbox")),
+        ("today", "▦", Ui.Text("امروز", "Today")),
+        ("upcoming", "◷", Ui.Text("پیش‌ رو", "Upcoming")),
+        ("projects", "▱", Ui.Text("گروه‌ها", "Projects")),
+        ("completed", "✓", Ui.Text("انجام‌شده", "Completed"))
+    };
+}
+@foreach (var (key, icon, label) in entries)
+{
+    <a class="side-link nav-@key" asp-page="/Index" asp-route-view="@(key == "today" ? null : key)" aria-current="@(Model == key ? "page" : null)">
+        <span class="nav-icon" aria-hidden="true">@icon</span><span>@label</span>
+    </a>
+}

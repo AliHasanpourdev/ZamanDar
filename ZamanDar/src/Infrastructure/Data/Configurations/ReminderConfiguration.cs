@@ -16,6 +16,7 @@ public class ReminderConfiguration : IEntityTypeConfiguration<Reminder>
         builder.Property(r => r.Id).HasColumnName("id");
         builder.Property(r => r.TaskId).HasColumnName("task_id");
         builder.Property(r => r.RemindAt).HasColumnName("remind_at");
+        builder.Property(r => r.MinutesBeforeDue).HasColumnName("minutes_before_due");
         builder.Property(r => r.Channel).HasColumnName("channel").HasColumnType("reminder_channel");
         builder.Property(r => r.IsSent).HasColumnName("is_sent");
         builder.Property(r => r.SentAt).HasColumnName("sent_at");

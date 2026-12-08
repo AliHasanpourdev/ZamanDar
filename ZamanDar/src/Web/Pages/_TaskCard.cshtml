@@ -5,36 +5,36 @@
     var task = Model.Task;
     var completed = task.Status == WorkStatus.Done;
 }
-<article id="task-@task.Id" class="panel task-card" style="--accent: @(task.Color ?? "#2347ad")">
+<article id="detail-task-@task.Id" class="panel task-card" style="--accent: @(task.Color ?? "#2347ad")">
     <form class="task-toggle" method="post" asp-page="/Index" asp-page-handler="ToggleTask" asp-route-id="@task.ProjectId" asp-route-taskId="@task.Id">
-            <input type="checkbox" class="task-checkbox" name="completed" value="true" checked="@completed" aria-label="Mark @task.Title as done" />
-            <noscript><button type="submit">Save</button></noscript>
+            <input type="checkbox" class="task-checkbox" name="completed" value="true" checked="@completed" aria-label="@Ui.Text("وضعیت انجام کار", "Task completion"): @task.Title" />
+            <noscript><button type="submit">@Ui.Text("ذخیره", "Save")</button></noscript>
     </form>
     <details class="task-details" open="@Model.ExpandedTasks.Contains(task.Id)">
         <summary class="task-summary">
-            <span class="task-title">@task.Title</span>
-            <span class="task-reminder">@(task.RemindAt.HasValue ? FormatDate(task.RemindAt) : "No reminder")</span>
+            <span class="task-title"><bdi>@task.Title</bdi></span>
+            <bdi class="task-reminder">@(task.RemindAt.HasValue ? Ui.Date(task.RemindAt) : Ui.Text("بدون یادآوری", "No reminder"))</bdi>
             <span class="task-chevron" aria-hidden="true">›</span>
         </summary>
         <div class="task-body">
-    <p>@task.Description</p>
+    <p dir="auto">@task.Description</p>
     <p>
-        <span class="badge">@(task.Status switch { WorkStatus.Todo => "To do", WorkStatus.InProgress => "Doing", _ => task.Status.ToString() })</span>
-        <span class="badge">@(task.Priority switch { <= 1 => "High", >= 4 => "Low", _ => "Medium" })</span>
-        @(task.DueAt?.UtcDateTime.ToString("MMM d, yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US")) ?? "No due date")
+        <span class="badge">@(task.Status switch { WorkStatus.Todo => Ui.Text("در انتظار", "To do"), WorkStatus.InProgress => Ui.Text("در حال انجام", "In progress"), WorkStatus.Done => Ui.Text("انجام‌شده", "Done"), WorkStatus.Cancelled => Ui.Text("لغوشده", "Cancelled"), _ => Ui.Text("بایگانی‌شده", "Archived") })</span>
+        <span class="badge">@(task.Priority switch { <= 1 => Ui.Text("زیاد", "High"), >= 4 => Ui.Text("کم", "Low"), _ => Ui.Text("متوسط", "Medium") })</span>
+        @Ui.Text("مهلت:", "Due:") <bdi>@(task.DueAt.HasValue ? Ui.Date(task.DueAt, false) : Ui.Text("تعیین نشده", "Not set"))</bdi>
     </p>
     <dl class="task-dates">
-        <dt>Created</dt><dd>@FormatDate(task.CreatedAt)</dd>
-        <dt>Updated</dt><dd>@FormatDate(task.UpdatedAt)</dd>
-        <dt>Reminder</dt><dd>@FormatDate(task.RemindAt)</dd>
+        <dt>@Ui.Text("ایجاد", "Created")</dt><dd><bdi>@Ui.Date(task.CreatedAt)</bdi></dd>
+        <dt>@Ui.Text("آخرین ویرایش", "Last updated")</dt><dd><bdi>@Ui.Date(task.UpdatedAt)</bdi></dd>
+        <dt>@Ui.Text("یادآوری", "Reminder")</dt><dd><bdi>@Ui.Date(task.RemindAt)</bdi></dd>
     </dl>
     <div class="row">
-        <a asp-page="/Index" asp-route-id="@task.ProjectId" asp-route-editTask="@task.Id" asp-fragment="task-form">Edit</a>
-        <a asp-page="/Index" asp-route-id="@task.ProjectId" asp-route-parentTaskId="@task.Id" asp-fragment="task-form">Add subtask</a>
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@task.ProjectId" asp-route-editTask="@task.Id" asp-fragment="task-form">@Ui.Text("ویرایش", "Edit")</a>
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@task.ProjectId" asp-route-parentTaskId="@task.Id" asp-fragment="task-form">@Ui.Text("افزودن زیرکار", "Add subtask")</a>
         <details>
-            <summary>Delete task</summary>
+            <summary>@Ui.Text("حذف کار", "Delete task")</summary>
             <form method="post" asp-page="/Index" asp-page-handler="DeleteTask" asp-route-id="@task.ProjectId" asp-route-taskId="@task.Id">
-                <button class="danger" type="submit">Confirm deletion</button>
+                <button class="danger" type="submit">@Ui.Text("تأیید حذف", "Confirm deletion")</button>
             </form>
         </details>
     </div>
@@ -50,8 +50,3 @@
         </div>
     </details>
 </article>
-
-@functions {
-    private static string FormatDate(DateTimeOffset? value) => value?.UtcDateTime.ToString(
-        "yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
-}

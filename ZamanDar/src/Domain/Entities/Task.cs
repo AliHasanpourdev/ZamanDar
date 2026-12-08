@@ -49,6 +49,8 @@ public class Task : BaseEntity
 
     public IList<Task> Subtasks { get; private set; } = new List<Task>();
 
+    public IList<TaskDependency> Dependencies { get; private set; } = new List<TaskDependency>();
+
     public IList<TaskTag> Tags { get; private set; } = new List<TaskTag>();
 
     public IList<Reminder> Reminders { get; private set; } = new List<Reminder>();

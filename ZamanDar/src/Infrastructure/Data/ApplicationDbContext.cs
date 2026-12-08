@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
 
     public DbSet<TaskEntity> Tasks => Set<TaskEntity>();
+    public DbSet<TaskDependency> TaskDependencies => Set<TaskDependency>();
 
     public DbSet<Tag> Tags => Set<Tag>();
 

@@ -21,6 +21,7 @@ public sealed record TaskDto
     public string? Color { get; init; }
 
     public DateTimeOffset? RemindAt { get; init; }
+    public int? MinutesBeforeDue { get; init; }
 
     public TaskStatus Status { get; init; }
 

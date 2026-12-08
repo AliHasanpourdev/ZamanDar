@@ -1,31 +1,104 @@
+@{
+    var theme = Context.Request.Cookies["zaman-theme"] == "dark" ? "dark" : "light";
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+    var workspace = Model as IndexModel;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
 <!doctype html>
-<html lang="en">
+<html lang="@Ui.Text("fa", "en")" dir="@Ui.Text("rtl", "ltr")" data-theme="@theme">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] · ZamanDar</title>
+    <title>@ViewData["Title"] · @Ui.Text("زمان‌دار", "ZamanDar")</title>
     <link rel="stylesheet" href="~/zaman.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/workspace.css" asp-append-version="true" />
 </head>
 <body>
-<header><nav>
-    <a asp-page="/Index">ZamanDar</a>
-    @if (User.Identity?.IsAuthenticated == true)
+<div class="app-frame @(signedIn ? "signed-in" : "guest")">
+<header class="site-header"><nav aria-label="@Ui.Text("منوی اصلی", "Main navigation")">
+    <a asp-page="/Index" class="brand"><span class="brand-mark" aria-hidden="true">✓</span> @Ui.Text("زمان‌دار", "ZamanDar")</a>
+    @if (signedIn)
     {
-        <form method="post" asp-page="/Login" asp-page-handler="Logout">
-            <button type="submit">Sign out</button>
+        <form class="toolbar-search" method="get" asp-page="/Index">
+            <label for="workspace-search" aria-label="@Ui.Text("جست‌وجو", "Search")">⌕</label>
+            <input id="workspace-search" name="q" dir="auto" value="@workspace?.Search" placeholder="@Ui.Text("جست‌وجوی کارها…", "Search tasks…")" aria-label="@Ui.Text("جست‌وجوی کارها", "Search tasks")" />
         </form>
     }
+    <div class="toolbar">
+        <form method="post" asp-page="/Preferences" class="language-switch">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button class="button-secondary" type="submit" name="language" value="@Ui.Text("en-US", "fa-IR")" aria-label="@Ui.Text("تغییر زبان به انگلیسی", "Switch language to Persian")">
+                <span aria-hidden="true">◎</span> <span lang="@Ui.Text("en", "fa")">@Ui.Text("English", "فارسی")</span>
+            </button>
+        </form>
+        <form method="post" asp-page="/Preferences">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button class="button-secondary theme-switch" type="submit" name="theme" value="@(theme == "dark" ? "light" : "dark")"
+                    aria-label="@(theme == "dark" ? Ui.Text("پوستهٔ روشن", "Light mode") : Ui.Text("پوستهٔ تاریک", "Dark mode"))">
+                <span aria-hidden="true">@(theme == "dark" ? "☀" : "☾")</span>
+            </button>
+        </form>
+    @if (signedIn)
+    {
+        <a class="toolbar-icon" href="#task-reminders" aria-label="@Ui.Text("یادآوری‌ها", "Reminders")">♧</a>
+    }
+    <details class="site-menu">
+        <summary class="button button-secondary"><span aria-hidden="true">☰</span> @Ui.Text("منو", "Menu")</summary>
+        <div class="menu-panel">
+            <a class="button button-secondary" asp-page="/Index">@Ui.Text("خانه", "Home")</a>
+            <a class="button button-secondary" asp-page="/About">@Ui.Text("درباره ما", "About")</a>
+            @if (!signedIn)
+            {
+                <a class="button button-secondary" asp-page="/Login">@Ui.Text("ورود", "Sign in")</a>
+                <a class="button button-secondary" asp-page="/Register">@Ui.Text("ثبت‌نام", "Register")</a>
+            }
+            @if (signedIn)
+            {
+                <form method="post" asp-page="/Login" asp-page-handler="Logout">
+                    <button class="button-secondary" type="submit">@Ui.Text("خروج", "Sign out")</button>
+                </form>
+            }
+        </div>
+    </details>
+    </div>
 </nav></header>
-<main>
+<a href="#main-content" class="skip-link">@Ui.Text("رفتن به محتوای اصلی", "Skip to main content")</a>
+<div class="app-body">
+    @if (signedIn)
+    {
+        <aside class="workspace-sidebar" aria-label="@Ui.Text("فضای کار", "Workspace")">
+            <div class="sidebar-brand"><span class="brand-mark" aria-hidden="true">✓</span> @Ui.Text("زمان‌دار", "ZamanDar")</div>
+            @await RenderSectionAsync("Groups", required: false)
+            @if (workspace is null)
+            {
+                <partial name="_WorkspaceNav" model="@string.Empty" />
+            }
+            <a class="side-link side-about" asp-page="/About"><span aria-hidden="true">ⓘ</span> @Ui.Text("درباره ما", "About")</a>
+        </aside>
+    }
+<main id="main-content" tabindex="-1">
     @if (User.Identity?.IsAuthenticated == true)
     {
         <aside id="task-reminders" class="panel reminder" aria-live="polite" data-url="@Url.Page("/Index", "Reminders", new { id = (int?)null })" hidden>
-            <strong>Task reminders</strong>
+            <strong>@Ui.Text("یادآوری کارها", "Task reminders")</strong>
             <ul></ul>
         </aside>
     }
     @RenderBody()
 </main>
+@if (signedIn)
+{
+    <nav class="mobile-dock" aria-label="@Ui.Text("ناوبری پایین صفحه", "Bottom navigation")">
+        <partial name="_WorkspaceNav" model="@(workspace?.WorkspaceView ?? string.Empty)" />
+    </nav>
+    @if (workspace is not null && workspace.WorkspaceView != "projects" && workspace.WorkspaceView != "settings")
+    {
+        <a class="mobile-add" href="@(workspace.Groups.Count > 0 ? "#quick-task" : Url.Page("/Index", new { view = "projects" }))"
+           aria-label="@Ui.Text("افزودن کار", "Add task")">＋</a>
+    }
+}
+</div>
+</div>
 <script src="~/zaman.js" asp-append-version="true" defer></script>
 </body>
 </html>

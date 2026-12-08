@@ -27,7 +27,7 @@ public sealed class LoginModel(SignInManager<ApplicationUser> signIn) : PageMode
             return RedirectToPage("/Index");
         }
 
-        ModelState.AddModelError(string.Empty, "Invalid email or password.");
+        ModelState.AddModelError(string.Empty, Ui.Text("ایمیل یا رمز عبور درست نیست.", "The email or password is incorrect."));
         return Page();
     }
 
@@ -39,10 +39,11 @@ public sealed class LoginModel(SignInManager<ApplicationUser> signIn) : PageMode
 
     public class Credentials
     {
-        [Required, EmailAddress]
+        [Required(ErrorMessageResourceType = typeof(Ui), ErrorMessageResourceName = nameof(Ui.EmailRequired))]
+        [EmailAddress(ErrorMessageResourceType = typeof(Ui), ErrorMessageResourceName = nameof(Ui.EmailInvalid))]
         public string Email { get; set; } = string.Empty;
 
-        [Required, DataType(DataType.Password)]
+        [Required(ErrorMessageResourceType = typeof(Ui), ErrorMessageResourceName = nameof(Ui.PasswordRequired)), DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
     }
 }

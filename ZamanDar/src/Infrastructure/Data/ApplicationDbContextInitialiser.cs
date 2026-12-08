@@ -70,6 +70,14 @@ public class ApplicationDbContextInitialiser
             USING GIN (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(description, '')));
 
         ALTER TABLE tasks ADD COLUMN IF NOT EXISTS color varchar(7);
+        ALTER TABLE reminders ADD COLUMN IF NOT EXISTS minutes_before_due integer;
+        CREATE TABLE IF NOT EXISTS task_dependencies (
+            task_id integer NOT NULL CONSTRAINT fk_task_dependencies_task REFERENCES tasks(id) ON DELETE CASCADE,
+            prerequisite_id integer NOT NULL CONSTRAINT fk_task_dependencies_prerequisite REFERENCES tasks(id) ON DELETE CASCADE,
+            CONSTRAINT pk_task_dependencies PRIMARY KEY (task_id, prerequisite_id),
+            CONSTRAINT ck_task_dependencies_distinct CHECK (task_id <> prerequisite_id)
+        );
+        CREATE INDEX IF NOT EXISTS ix_task_dependencies_prerequisite ON task_dependencies (prerequisite_id);
         DO $$
         BEGIN
             IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid = 'tasks'::regclass AND conname = 'ck_tasks_color') THEN

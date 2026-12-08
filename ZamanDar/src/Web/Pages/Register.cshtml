@@ -1,20 +1,20 @@
 @page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Create account";
+    ViewData["Title"] = Ui.Text("ساخت حساب", "Create account");
 }
 <section class="auth panel">
-    <h1>Create account</h1>
+    <h1>@Ui.Text("ساخت حساب", "Create account")</h1>
     <form method="post">
         <div asp-validation-summary="All" role="alert"></div>
-        <label asp-for="Input.Email"></label>
-        <input asp-for="Input.Email" autocomplete="email" required />
-        <label asp-for="Input.Password"></label>
-        <input asp-for="Input.Password" autocomplete="new-password" minlength="6" required />
-        <small>Use at least 6 characters with uppercase, lowercase, a number, and a symbol.</small>
-        <label asp-for="Input.ConfirmPassword"></label>
-        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" required />
-        <button type="submit">Create account</button>
+        <label asp-for="Input.Email">@Ui.Text("ایمیل", "Email")</label>
+        <input asp-for="Input.Email" dir="ltr" autocomplete="email" required />
+        <label asp-for="Input.Password">@Ui.Text("رمز عبور", "Password")</label>
+        <input asp-for="Input.Password" dir="ltr" autocomplete="new-password" minlength="6" required />
+        <small>@Ui.Text("حداقل ۶ نویسه، شامل حرف بزرگ و کوچک انگلیسی، عدد و نماد وارد کن.", "Use at least 6 characters with uppercase and lowercase letters, a number, and a symbol.")</small>
+        <label asp-for="Input.ConfirmPassword">@Ui.Text("تکرار رمز عبور", "Confirm password")</label>
+        <input asp-for="Input.ConfirmPassword" dir="ltr" autocomplete="new-password" required />
+        <button class="auth-submit" type="submit">@Ui.Text("ساخت حساب", "Create account")</button>
     </form>
-    <p>Already have an account? <a asp-page="/Login">Sign in</a></p>
+    <p>@Ui.Text("حساب کاربری داری؟", "Already have an account?") <a class="button button-secondary" asp-page="/Login">@Ui.Text("ورود", "Sign in")</a></p>
 </section>

@@ -15,6 +15,7 @@ public sealed record UpdateTaskCommand : IRequest<bool>
     public bool UpdateAppearanceAndReminder { get; init; }
 
     public DateTimeOffset? RemindAt { get; init; }
+    public int? MinutesBeforeDue { get; init; }
 
     public int? AssigneeId { get; init; }
 

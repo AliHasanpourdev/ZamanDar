@@ -1,0 +1,63 @@
+@using ZamanDar.Application.Features.Tasks.Queries.GetAll.Dtos
+@model IndexModel
+@{
+    var selected = Model.SelectedTask;
+    var preview = Model.WorkspaceView == "today" && Model.Search is null && Model.Tasks.Count == 0 && selected is null;
+    ViewData["Title"] = Model.Search is not null ? Ui.Text("جست‌وجو", "Search") : Model.WorkspaceView switch
+    {
+        "inbox" => Ui.Text("صندوق ورودی", "Inbox"),
+        "upcoming" => Ui.Text("پیش‌ رو", "Upcoming"),
+        "completed" => Ui.Text("انجام‌شده", "Completed"),
+        _ => Ui.Text("امروز", "Today")
+    };
+    var groupNames = Model.Groups.ToDictionary(group => group.Id);
+    var buckets = Model.WorkspaceView == "today" && Model.Search is null
+        ? Model.Tasks.GroupBy(task => (task.DueAt ?? task.RemindAt)?.UtcDateTime.Hour < 12 ? 0 : 1)
+        : Model.Tasks.GroupBy(task => 0);
+}
+<div class="task-workspace dashboard @(selected is not null || preview ? "with-inspector" : "")">
+    <section class="task-list-pane">
+        <div class="workspace-heading">
+            <div><h1>@ViewData["Title"]</h1><span class="dashboard-date">@Model.Today.UtcDateTime.ToString("dddd، d MMMM", System.Globalization.CultureInfo.CurrentUICulture)</span></div>
+            <div class="progress-status">
+                <div class="progress-ring" style="--progress-value: @(preview ? 57 : Model.TaskCount == 0 ? 0 : 100 * Model.CompletedCount / Model.TaskCount)%" aria-hidden="true"></div>
+                <div><strong><bdi>@(preview ? 4 : Model.CompletedCount) / @(preview ? 7 : Model.TaskCount)</bdi></strong><small>@Ui.Text("انجام‌شده", "completed")</small></div>
+            </div>
+        </div>
+        <partial name="_QuickTask" model="Model" />
+        @if (preview)
+        {
+            <partial name="_DashboardPreview" />
+        }
+        else if (Model.Tasks.Count == 0)
+        {
+            <p class="empty-state">@Ui.Text("کاری در این بخش نیست.", "No tasks in this view.")</p>
+        }
+        else
+        {
+            @foreach (var bucket in buckets)
+            {
+                <details class="day-section" open>
+                    <summary><span aria-hidden="true">@(bucket.Key == 0 ? "☀" : "◒")</span>
+                        @(Model.WorkspaceView == "today" && Model.Search is null
+                            ? bucket.Key == 0 ? Ui.Text("صبح", "Morning") : Ui.Text("بعدازظهر", "Afternoon")
+                            : Ui.Text("کارها", "Tasks"))
+                        <span aria-hidden="true">⌃</span>
+                    </summary>
+                    @foreach (var task in bucket)
+                    {
+                        <partial name="_TaskRow" model="(task, selected?.Id == task.Id, groupNames[task.ProjectId].Name, groupNames[task.ProjectId].Color, Model.WorkspaceView, Model.Search)" />
+                    }
+                </details>
+            }
+        }
+    </section>
+    @if (selected is not null)
+    {
+        <partial name="_Inspector" model="Model" />
+    }
+    else if (preview)
+    {
+        <partial name="_PreviewInspector" />
+    }
+</div>

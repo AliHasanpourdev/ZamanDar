@@ -462,6 +462,10 @@ namespace ZamanDar.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_sent");
 
+                    b.Property<int?>("MinutesBeforeDue")
+                        .HasColumnType("integer")
+                        .HasColumnName("minutes_before_due");
+
                     b.Property<DateTimeOffset>("RemindAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("remind_at");
@@ -587,7 +591,7 @@ namespace ZamanDar.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("start_at");
 
-                    b.Property<Domain.Enums.TaskStatus>("Status")
+                    b.Property<ZamanDar.Domain.Enums.TaskStatus>("Status")
                         .HasColumnType("task_status")
                         .HasColumnName("status");
 
@@ -625,6 +629,28 @@ namespace ZamanDar.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_tasks_color", "color IS NULL OR color ~ '^#[0-9A-Fa-f]{6}$'");
 
                             t.HasCheckConstraint("ck_tasks_priority", "priority BETWEEN 1 AND 4");
+                        });
+                });
+
+            modelBuilder.Entity("ZamanDar.Domain.Entities.TaskDependency", b =>
+                {
+                    b.Property<int>("TaskId")
+                        .HasColumnType("integer")
+                        .HasColumnName("task_id");
+
+                    b.Property<int>("PrerequisiteId")
+                        .HasColumnType("integer")
+                        .HasColumnName("prerequisite_id");
+
+                    b.HasKey("TaskId", "PrerequisiteId")
+                        .HasName("pk_task_dependencies");
+
+                    b.HasIndex("PrerequisiteId")
+                        .HasDatabaseName("ix_task_dependencies_prerequisite");
+
+                    b.ToTable("task_dependencies", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_task_dependencies_distinct", "task_id <> prerequisite_id");
                         });
                 });
 
@@ -983,6 +1009,27 @@ namespace ZamanDar.Infrastructure.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("ZamanDar.Domain.Entities.TaskDependency", b =>
+                {
+                    b.HasOne("ZamanDar.Domain.Entities.Task", "Prerequisite")
+                        .WithMany()
+                        .HasForeignKey("PrerequisiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_task_dependencies_prerequisite");
+
+                    b.HasOne("ZamanDar.Domain.Entities.Task", "Task")
+                        .WithMany("Dependencies")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_task_dependencies_task");
+
+                    b.Navigation("Prerequisite");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("ZamanDar.Domain.Entities.TaskTag", b =>
                 {
                     b.HasOne("ZamanDar.Domain.Entities.Tag", "Tag")
@@ -1028,6 +1075,8 @@ namespace ZamanDar.Infrastructure.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("Comments");
+
+                    b.Navigation("Dependencies");
 
                     b.Navigation("Reminders");
 

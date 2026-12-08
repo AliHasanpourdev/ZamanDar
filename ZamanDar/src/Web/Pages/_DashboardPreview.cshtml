@@ -1,0 +1,25 @@
+<small class="preview-label">@Ui.Text("نمونهٔ چیدمان؛ دادهٔ واقعی نیست", "Layout preview · sample tasks")</small>
+@{
+    var samples = new[] {
+        (Ui.Text("مطالعهٔ معماری تمیز", "Read Clean Architecture article"), Ui.Text("یادگیری", "Learning"), "#6746dd", "", true),
+        (Ui.Text("آماده‌سازی یادداشت‌های توپولوژی", "Prepare topology notes"), Ui.Text("یادگیری", "Learning"), "#6746dd", "10:00", false),
+        (Ui.Text("تمرین در باشگاه", "Workout at the gym"), Ui.Text("ورزش", "Fitness"), "#15936b", "11:00", false),
+        (Ui.Text("خرید مواد غذایی", "Buy groceries"), Ui.Text("خانه", "Home"), "#d88423", "12:00", false),
+        (Ui.Text("تکمیل مستندات پروژه", "Finish project documentation"), Ui.Text("شخصی", "Personal"), "#426ce5", "15:00", false),
+        (Ui.Text("برنامه‌ریزی هفتهٔ آینده", "Plan next week"), Ui.Text("شخصی", "Personal"), "#426ce5", "", false),
+        (Ui.Text("تماس با خانواده", "Call family"), Ui.Text("خانه", "Home"), "#15936b", "18:00", false)
+    };
+}
+@foreach (var period in new[] { 0, 1 })
+{
+    <details class="day-section" open>
+        <summary><span aria-hidden="true">@(period == 0 ? "☀" : "◒")</span> @(period == 0 ? Ui.Text("صبح", "Morning") : Ui.Text("بعدازظهر", "Afternoon")) <span aria-hidden="true">⌃</span></summary>
+        @foreach (var (title, project, color, time, done) in samples.Skip(period == 0 ? 0 : 4).Take(period == 0 ? 4 : 3))
+        {
+            <div class="task-row sample-row @(done ? "is-done" : "") @(time == "10:00" ? "is-selected" : "")">
+                <span class="sample-check" aria-hidden="true">@(done ? "✓" : "")</span>
+                <div class="task-row-content"><bdi class="task-title">@title</bdi><bdi class="project-chip" style="--accent:@color">@project</bdi><bdi class="task-reminder">@time</bdi></div>
+            </div>
+        }
+    </details>
+}

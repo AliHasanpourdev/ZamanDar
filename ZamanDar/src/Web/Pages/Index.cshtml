@@ -4,126 +4,187 @@
 @{
     var group = Model.Group;
     var editing = Model.EditingTask;
-    ViewData["Title"] = group?.Name ?? "Home";
-    var taskStatus = editing?.Status ?? WorkStatus.Todo;
-    var taskPriority = editing?.Priority switch { <= 1 => 1, >= 4 => 4, _ => 2 };
+    var submitted = Model.SubmittedTask;
+    ViewData["Title"] = group?.Name ?? Ui.Text("امروز", "Today");
+    var taskStatus = submitted?.Status ?? editing?.Status ?? WorkStatus.Todo;
+    var savedPriority = submitted?.Priority ?? editing?.Priority;
+    var taskPriority = savedPriority switch { <= 1 => 1, >= 4 => 4, _ => 2 };
+    var dueUtc = submitted is null ? editing?.DueAt : submitted.DueUtc;
+    var reminderUtc = submitted is null ? (editing?.MinutesBeforeDue is null ? editing?.RemindAt : null) : submitted.ReminderUtc;
+    var reminderOffset = submitted is null ? editing?.MinutesBeforeDue : submitted.MinutesBeforeDue;
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+}
+@section Groups {
+    <partial name="_WorkspaceNav" model="Model.WorkspaceView" />
+    <div class="sidebar-groups">
+        <div class="sidebar-label">@Ui.Text("گروه‌ها", "Projects") <a asp-page="/Index" asp-route-view="projects" asp-fragment="project-form" aria-label="@Ui.Text("افزودن گروه", "Add project")">＋</a></div>
+        @foreach (var item in Model.Groups)
+        {
+            <a class="side-link" aria-current="@(item.Id == group?.Id ? "page" : null)" asp-page="/Index" asp-route-id="@item.Id">
+                <span class="project-dot" style="--accent: @(item.Color ?? "#5846d9")" aria-hidden="true"></span>
+                <bdi>@item.Name</bdi>
+                <small>@Model.GroupCounts.GetValueOrDefault(item.Id)</small>
+            </a>
+        }
+    </div>
+    <div class="sidebar-progress">
+        <strong>@Ui.Text("پیشرفت کارها", "Your progress")</strong>
+        <small><bdi>@Model.CompletedCount / @Model.TaskCount</bdi> @Ui.Text("انجام‌شده", "completed")</small>
+        <progress max="@(Math.Max(1, Model.TaskCount))" value="@Model.CompletedCount"></progress>
+    </div>
+    <a class="side-link" asp-page="/Index" asp-route-view="settings"><span aria-hidden="true">⚙</span> @Ui.Text("تنظیمات", "Settings")</a>
 }
 <div asp-validation-summary="All" role="alert"></div>
-@if (group is null)
+@if (group is null && Model.WorkspaceView == "projects" && Model.Search is null)
 {
-    <h1>Home</h1>
-    <form method="post" asp-page="/Index" asp-page-handler="SaveGroup" class="panel row add-group">
-        <label for="name">Group name</label>
-        <input id="name" name="name" maxlength="100" required />
-        <label for="groupColor">Color</label>
+    <h1>@Ui.Text("گروه‌ها", "Projects")</h1>
+    <form id="project-form" method="post" asp-page="/Index" asp-page-handler="SaveGroup" class="panel row add-group">
+        <label for="name">@Ui.Text("نام گروه", "Group name")</label>
+        <input id="name" name="name" dir="auto" maxlength="100" required />
+        <label for="groupColor">@Ui.Text("رنگ", "Color")</label>
         <input id="groupColor" type="color" name="color" value="#2347ad" />
-        <button type="submit">Add group</button>
+        <button type="submit">@Ui.Text("افزودن گروه", "Add group")</button>
     </form>
     @if (Model.Groups.Count == 0)
     {
-        <p>No groups yet.</p>
+        <p class="empty-state">@Ui.Text("هنوز گروهی نداری. برای شروع، اولین گروه را بساز.", "You have no groups yet. Create one to get started.")</p>
     }
-    <ul class="group-list" aria-label="Groups">
+    <ul class="group-list" aria-label="@Ui.Text("گروه‌ها", "Groups")">
     @foreach (var item in Model.Groups)
     {
         <li>
             <a class="group-card group-bar" style="--accent: @(item.Color ?? "#2347ad")"
                asp-page="/Index" asp-route-id="@item.Id">
-                <span>@item.Name</span><span aria-hidden="true">›</span>
+                <bdi>@item.Name</bdi><span class="group-arrow" aria-hidden="true">›</span>
             </a>
         </li>
     }
     </ul>
 }
+else if (group is null && Model.WorkspaceView == "settings" && Model.Search is null)
+{
+    <section class="about">
+        <h1>@Ui.Text("تنظیمات", "Settings")</h1>
+        <p>@Ui.Text("زبان و پوسته را از نوار بالای صفحه تغییر بده.", "Change your language and appearance from the toolbar.")</p>
+        <a class="button button-secondary" asp-page="/About">@Ui.Text("درباره ما", "About")</a>
+    </section>
+}
+else if (group is null)
+{
+    <partial name="_Dashboard" model="Model" />
+}
 else
 {
-    <a asp-page="/Index" asp-route-id="">Back to Home</a>
-    <h1 class="panel group-card" style="--accent: @(group.Color ?? "#2347ad")">@group.Name</h1>
+    <div class="task-workspace @(Model.SelectedTask is null ? "" : "with-inspector")">
+    <section class="task-list-pane">
+    <a class="button button-secondary" asp-page="/Index" asp-route-id="">@Ui.Text("بازگشت به خانه", "Back to home")</a>
+    <div class="workspace-heading">
+        <div>
+            <h1><bdi>@group.Name</bdi></h1>
+            <bdi class="task-reminder">@Ui.Date(DateTimeOffset.UtcNow, false)</bdi>
+        </div>
+        <div class="progress-ring" style="--progress-value: @(Model.TaskCount == 0 ? 0 : 100 * Model.CompletedCount / Model.TaskCount)%"
+             aria-label="@Ui.Text("پیشرفت کارها", "Task progress")" title="@Ui.Text("کارهای انجام‌شده", "Completed tasks")">
+            <bdi>@Model.CompletedCount / @Model.TaskCount</bdi>
+        </div>
+    </div>
+    <partial name="_QuickTask" model="Model" />
     <div class="row">
-        <a asp-page="/Index" asp-route-id="@group.Id" asp-route-editGroup="true">Edit group</a>
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@group.Id" asp-route-editGroup="true">@Ui.Text("ویرایش گروه", "Edit group")</a>
         <details>
-            <summary>Delete group</summary>
+            <summary>@Ui.Text("حذف گروه", "Delete group")</summary>
             <form method="post" asp-page-handler="DeleteGroup" asp-route-id="@group.Id">
-                <p>Delete this group and its tasks?</p>
-                <button class="danger" type="submit">Confirm deletion</button>
+                <p>@Ui.Text("این گروه و همهٔ کارهای آن حذف شوند؟", "Delete this group and all its tasks?")</p>
+                <button class="danger" type="submit">@Ui.Text("تأیید حذف", "Confirm deletion")</button>
             </form>
         </details>
     </div>
     @if (Model.EditingGroup)
     {
         <form method="post" asp-page-handler="SaveGroup" asp-route-id="@group.Id" class="panel row">
-            <label for="name">Group name</label>
-            <input id="name" name="name" value="@group.Name" maxlength="100" required />
-            <label for="groupColor">Color</label>
+            <label for="name">@Ui.Text("نام گروه", "Group name")</label>
+            <input id="name" name="name" dir="auto" value="@group.Name" maxlength="100" required />
+            <label for="groupColor">@Ui.Text("رنگ", "Color")</label>
             <input id="groupColor" type="color" name="color" value="@(group.Color ?? "#2347ad")" />
-            <button type="submit">Save group</button>
-            <a asp-page="/Index" asp-route-id="@group.Id">Cancel</a>
+            <button type="submit">@Ui.Text("ذخیرهٔ گروه", "Save group")</button>
+            <a class="button button-secondary" asp-page="/Index" asp-route-id="@group.Id">@Ui.Text("انصراف", "Cancel")</a>
         </form>
     }
     <form method="get" asp-page="/Index" asp-route-id="@group.Id" class="panel row">
         <input type="hidden" name="id" value="@group.Id" />
-        <label for="status">Status</label>
+        <label for="status">@Ui.Text("وضعیت", "Status")</label>
         <select id="status" name="status">
-            <option value="">All</option>
-            <option value="Todo" selected="@(Request.Query["status"] == "Todo")">To do</option>
-            <option value="InProgress" selected="@(Request.Query["status"] == "InProgress")">Doing</option>
-            <option value="Done" selected="@(Request.Query["status"] == "Done")">Done</option>
+            <option value="">@Ui.Text("همه", "All")</option>
+            <option value="Todo" selected="@(Request.Query["status"] == "Todo")">@Ui.Text("در انتظار", "To do")</option>
+            <option value="InProgress" selected="@(Request.Query["status"] == "InProgress")">@Ui.Text("در حال انجام", "In progress")</option>
+            <option value="Done" selected="@(Request.Query["status"] == "Done")">@Ui.Text("انجام‌شده", "Done")</option>
         </select>
-        <label for="priority">Priority</label>
+        <label for="priority">@Ui.Text("اولویت", "Priority")</label>
         <select id="priority" name="priority">
-            <option value="">All</option>
-            <option value="1" selected="@(Request.Query["priority"] == "1")">High</option>
-            <option value="2" selected="@(Request.Query["priority"] == "2")">Medium</option>
-            <option value="4" selected="@(Request.Query["priority"] == "4")">Low</option>
+            <option value="">@Ui.Text("همه", "All")</option>
+            <option value="1" selected="@(Request.Query["priority"] == "1")">@Ui.Text("زیاد", "High")</option>
+            <option value="2" selected="@(Request.Query["priority"] == "2")">@Ui.Text("متوسط", "Medium")</option>
+            <option value="4" selected="@(Request.Query["priority"] == "4")">@Ui.Text("کم", "Low")</option>
         </select>
-        <button type="submit">Filter</button>
-        <a asp-page="/Index" asp-route-id="@group.Id">Clear</a>
+        <button type="submit">@Ui.Text("اعمال فیلتر", "Apply filters")</button>
+        <a class="button button-secondary" asp-page="/Index" asp-route-id="@group.Id">@Ui.Text("پاک کردن فیلتر", "Clear filters")</a>
     </form>
     <details id="task-form" class="panel" open="@(editing is not null || Model.ParentTaskId.HasValue || !ViewData.ModelState.IsValid)">
-        <summary>@(editing is not null ? "Edit task" : Model.ParentTaskId.HasValue ? "New subtask" : "New task")</summary>
+        <summary>@(editing is not null ? Ui.Text("ویرایش کار", "Edit task") : Model.ParentTaskId.HasValue ? Ui.Text("افزودن زیرکار", "Add subtask") : Ui.Text("افزودن کار", "Add task"))</summary>
         <form method="post" asp-page-handler="SaveTask" asp-route-id="@group.Id" asp-route-taskId="@editing?.Id">
             <input type="hidden" name="parentTaskId" value="@Model.ParentTaskId" />
-            <label for="title">Title</label>
-            <input id="title" name="input.Title" value="@editing?.Title" maxlength="200" required />
-            <label for="description">Description</label>
-            <textarea id="description" name="input.Description">@editing?.Description</textarea>
-            <label for="taskStatus">Status</label>
+            <label for="title">@Ui.Text("عنوان", "Title")</label>
+            <input id="title" name="input.Title" dir="auto" value="@(submitted?.Title ?? editing?.Title)" maxlength="200" required />
+            <label for="description">@Ui.Text("توضیحات", "Description")</label>
+            <textarea id="description" name="input.Description" dir="auto">@(submitted is null ? editing?.Description : submitted.Description)</textarea>
+            <label for="taskStatus">@Ui.Text("وضعیت", "Status")</label>
             <select id="taskStatus" name="input.Status">
-                <option value="Todo" selected="@(taskStatus == WorkStatus.Todo)">To do</option>
-                <option value="InProgress" selected="@(taskStatus == WorkStatus.InProgress)">Doing</option>
-                <option value="@WorkStatus.Done" selected="@(taskStatus == WorkStatus.Done)">Done</option>
+                <option value="Todo" selected="@(taskStatus == WorkStatus.Todo)">@Ui.Text("در انتظار", "To do")</option>
+                <option value="InProgress" selected="@(taskStatus == WorkStatus.InProgress)">@Ui.Text("در حال انجام", "In progress")</option>
+                <option value="@WorkStatus.Done" selected="@(taskStatus == WorkStatus.Done)">@Ui.Text("انجام‌شده", "Done")</option>
                 @if (taskStatus > WorkStatus.Done)
                 {
-                    <option value="@taskStatus" selected>@taskStatus</option>
+                    <option value="@taskStatus" selected>@(taskStatus == WorkStatus.Cancelled ? Ui.Text("لغوشده", "Cancelled") : Ui.Text("بایگانی‌شده", "Archived"))</option>
                 }
             </select>
-            <label for="taskPriority">Priority</label>
+            <label for="taskPriority">@Ui.Text("اولویت", "Priority")</label>
             <select id="taskPriority" name="input.Priority">
-                <option value="1" selected="@(taskPriority == 1)">High</option>
-                <option value="@(editing?.Priority == 3 ? 3 : 2)" selected="@(taskPriority == 2)">Medium</option>
-                <option value="4" selected="@(taskPriority == 4)">Low</option>
+                <option value="1" selected="@(taskPriority == 1)">@Ui.Text("زیاد", "High")</option>
+                <option value="@(savedPriority == 3 ? 3 : 2)" selected="@(taskPriority == 2)">@Ui.Text("متوسط", "Medium")</option>
+                <option value="4" selected="@(taskPriority == 4)">@Ui.Text("کم", "Low")</option>
             </select>
-            <label for="dueDate">Due date</label>
-            <input id="dueDate" type="date" name="input.DueDate" value="@(editing?.DueAt?.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" />
-            <label for="taskColor">Color</label>
-            <input id="taskColor" type="color" name="input.Color" value="@(editing?.Color ?? "#2347ad")" />
-            <label for="remindAt">Reminder (UTC)</label>
-            <input id="remindAt" type="datetime-local" name="input.RemindAt" value="@(editing?.RemindAt?.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture))" />
+            <label for="dueDate">@Ui.Text("مهلت", "Due date")</label>
+            <input id="dueDate" type="date" name="input.DueDate" value="@(dueUtc?.UtcDateTime.ToString("yyyy-MM-dd", invariant))" />
+            <label for="dueTime">@Ui.Text("ساعت مهلت (اختیاری؛ پیش‌فرض نیمه‌شب)", "Due time (optional; defaults to midnight)") (<bdi lang="en">UTC</bdi>)</label>
+            <input id="dueTime" type="time" name="input.DueTime" value="@(submitted is null ? dueUtc?.UtcDateTime.ToString("HH:mm", invariant) : submitted.DueTime?.ToString("HH:mm", invariant))" />
+            <label for="taskColor">@Ui.Text("رنگ", "Color")</label>
+            <input id="taskColor" type="color" name="input.Color" value="@(submitted?.Color ?? editing?.Color ?? "#2347ad")" />
+            <label for="remindAt">@Ui.Text("زمان ثابت یادآوری", "Fixed reminder time") (<bdi lang="en">UTC</bdi>)</label>
+            <input id="remindAt" type="datetime-local" name="input.RemindAt" value="@(reminderUtc?.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm", invariant))" aria-describedby="reminder-help" />
+            <label for="minutesBeforeDue">@Ui.Text("یادآوری چند دقیقه قبل از مهلت", "Remind this many minutes before the deadline")</label>
+            <input id="minutesBeforeDue" type="number" min="1" max="@int.MaxValue" name="input.MinutesBeforeDue" value="@reminderOffset" aria-describedby="reminder-help" />
+            <small id="reminder-help">@Ui.Text("فقط یکی را وارد کن. یادآوری نسبی به مهلت نیاز دارد.", "Fill in one reminder field. A relative reminder needs a deadline.")</small>
             <div class="row">
-                <button type="submit">Save task</button>
+                <button type="submit">@Ui.Text("ذخیرهٔ کار", "Save task")</button>
                 @if (editing is not null || Model.ParentTaskId.HasValue)
                 {
-                    <a asp-page="/Index" asp-route-id="@group.Id">Cancel</a>
+                    <a class="button button-secondary" asp-page="/Index" asp-route-id="@group.Id">@Ui.Text("انصراف", "Cancel")</a>
                 }
             </div>
         </form>
     </details>
     @if (Model.Tasks.Count == 0)
     {
-        <p>No matching tasks.</p>
+        <p class="empty-state">@(string.IsNullOrEmpty(Request.Query["status"]) && string.IsNullOrEmpty(Request.Query["priority"]) ? Ui.Text("هنوز کاری در این گروه نیست.", "There are no tasks in this group yet.") : Ui.Text("کاری با این فیلترها پیدا نشد.", "No tasks match these filters."))</p>
     }
     @foreach (var task in Model.Tasks)
     {
-        <partial name="_TaskCard" model="(task, Model.Children, Model.ExpandedTasks)" />
+        <partial name="_TaskRow" model="(task, Model.SelectedTask?.Id == task.Id, group.Name, group.Color, Model.WorkspaceView, Model.Search)" />
     }
+    </section>
+    @if (Model.SelectedTask is not null)
+    {
+        <partial name="_Inspector" model="Model" />
+    }
+    </div>
 }

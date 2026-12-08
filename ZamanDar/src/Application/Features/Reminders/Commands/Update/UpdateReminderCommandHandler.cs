@@ -18,6 +18,7 @@ public sealed class UpdateReminderCommandHandler : IRequestHandler<UpdateReminde
         Guard.Against.NotFound(request.Id, reminder);
 
         reminder.RemindAt = request.RemindAt;
+        reminder.MinutesBeforeDue = null;
         reminder.Channel = request.Channel;
 
         await _context.SaveChangesAsync(cancellationToken);

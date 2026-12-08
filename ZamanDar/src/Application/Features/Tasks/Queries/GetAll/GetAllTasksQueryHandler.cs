@@ -28,6 +28,9 @@ public sealed class GetAllTasksQueryHandler : IRequestHandler<GetAllTasksQuery, 
                 Color = task.Color,
                 RemindAt = task.Reminders.Where(reminder => reminder.Channel == Domain.Enums.ReminderChannel.Push)
                     .Select(reminder => (DateTimeOffset?)reminder.RemindAt).Min(),
+                MinutesBeforeDue = task.Reminders.Where(reminder => reminder.Channel == Domain.Enums.ReminderChannel.Push)
+                    .OrderBy(reminder => reminder.RemindAt).ThenBy(reminder => reminder.Id)
+                    .Select(reminder => reminder.MinutesBeforeDue).FirstOrDefault(),
                 Status = task.Status,
                 Priority = task.Priority,
                 DueAt = task.DueAt,
